@@ -24,8 +24,47 @@ public class FiboC {
     long fasterC(long n, int m) {
         //Интуитивно найти решение не всегда просто и
         //возможно потребуется дополнительный поиск информации
-        return -1L;
+
+        if (m == 1) return 0;
+        long pisanoPeriod = getPisanoPeriod(m);
+        long reducedN = n % pisanoPeriod;
+
+        return fibonacciMod(reducedN, m);
     }
+
+    private long getPisanoPeriod(int m) {
+        long prev = 0;
+        long curr = 1;
+        long period = 0;
+
+        for (int i = 0; i < m*m; i++) {
+            long temp = curr;
+            curr = (prev + curr) % m;
+            prev = temp;
+
+            if (prev == 0 && curr == 1) {
+                period = i + 1;
+                break;
+            }
+        }
+
+        return period;
+    }
+    private long fibonacciMod(long n, int m) {
+        if (n <= 1) {
+            return n;
+        }
+        long prev = 0;
+        long curr = 1;
+
+        for (long i = 2; i <= n; i++) {
+            long temp = curr;
+            curr = (prev + curr) % m;
+            prev = temp;
+        }
+        return curr;
+    }
+
 
 
 }

@@ -2,10 +2,7 @@ package by.it.group510901.kirilenko.lesson01;
 
 import java.math.BigInteger;
 
-
-
 public class FiboA {
-
 
     private long startTime = System.currentTimeMillis();
 
@@ -30,9 +27,9 @@ public class FiboA {
         //здесь простейший вариант, в котором код совпадает
         //с математическим определением чисел Фибоначчи
         //время O(2^n)
-        return 0;
+        if (n < 2) return n;
+        else return calc(n - 1) + calc(n - 2);
     }
-
 
     BigInteger slowA(Integer n) {
         //рекурсия
@@ -40,10 +37,8 @@ public class FiboA {
         //в котором код совпадает с математическим определением чисел Фибоначчи
         //время O(2^n)
 
-
-        return BigInteger.ZERO;
+        if (n <= 1) return BigInteger.valueOf(n);
+        return slowA(n - 1).add(slowA(n - 2));
     }
-
-
 }
 
