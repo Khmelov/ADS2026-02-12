@@ -85,7 +85,6 @@ public class C_LongNotUpSubSeq {
             }
         }
 
-        // Восстанавливаем подпоследовательность
         List<Integer> sequence = new ArrayList<>();
         int currentIndex = maxIndex;
         while (currentIndex != -1) {
