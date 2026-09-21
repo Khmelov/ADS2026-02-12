@@ -15,8 +15,8 @@ package by.it.group510901.kirilenko.lesson02;
 
 import java.io.FileNotFoundException;
 import java.io.InputStream;
-import java.util.Scanner;
 import java.util.Arrays;
+import java.util.Scanner;
 
 public class C_GreedyKnapsack {
     public static void main(String[] args) throws FileNotFoundException {

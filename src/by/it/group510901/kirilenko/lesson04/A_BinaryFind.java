@@ -61,9 +61,9 @@ public class A_BinaryFind {
             int foundIndex = -1;
 
             while (left <= right) {
-                int mid = left + (right - left) / 2;  // защита от переполнения
+                int mid = left + (right - left) / 2;
                 if (a[mid] == value) {
-                    foundIndex = mid + 1;  // конвертация в 1-базированный индекс
+                    foundIndex = mid + 1;
                     break;
                 } else if (a[mid] < value) {
                     left = mid + 1;

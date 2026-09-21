@@ -39,7 +39,17 @@ public class B_CountSort {
             points[i] = scanner.nextInt();
         }
         //тут реализуйте логику задачи с применением сортировки подсчетом
+        int[] count = new int[11];
+        for (int value : points) {
+            count[value]++;
+        }
 
+        int index = 0;
+        for (int value = 1; value <= 10; value++) {
+            for (int j = 0; j < count[value]; j++) {
+                points[index++] = value;
+            }
+        }
 
         //!!!!!!!!!!!!!!!!!!!!!!!!!     КОНЕЦ ЗАДАЧИ     !!!!!!!!!!!!!!!!!!!!!!!!!
         return points;

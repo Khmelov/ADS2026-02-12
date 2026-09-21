@@ -1,8 +1,8 @@
 package by.it.group510901.kirilenko.lesson02;
 
 import java.util.ArrayList;
-import java.util.List;
 import java.util.Arrays;
+import java.util.List;
 /*
 Даны события events
 реализуйте метод calcStartTimes, так, чтобы число включений регистратора на

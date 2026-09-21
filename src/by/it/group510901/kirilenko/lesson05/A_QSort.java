@@ -2,6 +2,7 @@ package by.it.group510901.kirilenko.lesson05;
 
 import java.io.FileNotFoundException;
 import java.io.InputStream;
+import java.util.Arrays;
 import java.util.Scanner;
 
 /*
@@ -33,6 +34,7 @@ import java.util.Scanner;
     1 0 0
 
 */
+
 
 public class A_QSort {
 
@@ -69,9 +71,46 @@ public class A_QSort {
         //тут реализуйте логику задачи с применением быстрой сортировки
         //в классе отрезка Segment реализуйте нужный для этой задачи компаратор
 
+        Segment[] byStart = segments.clone();
+        Segment[] byEnd = segments.clone();
+        Arrays.sort(byStart);
+        Arrays.sort(byEnd, (a, b) -> Integer.compare(a.stop, b.stop));
+
+        for (int i = 0; i < m; i++) {
+            int p = points[i];
+            int started = countStartsLE(byStart, p);
+            int ended = countEndsLT(byEnd, p);
+            result[i] = started - ended;
+        }
 
         //!!!!!!!!!!!!!!!!!!!!!!!!!     КОНЕЦ ЗАДАЧИ     !!!!!!!!!!!!!!!!!!!!!!!!!
         return result;
+    }
+
+    private int countStartsLE(Segment[] arr, int key) {
+        int lo = 0, hi = arr.length;
+        while (lo < hi) {
+            int mid = (lo + hi) >>> 1;
+            if (arr[mid].start <= key) {
+                lo = mid + 1;
+            } else {
+                hi = mid;
+            }
+        }
+        return lo;
+    }
+
+    private int countEndsLT(Segment[] arr, int key) {
+        int lo = 0, hi = arr.length;
+        while (lo < hi) {
+            int mid = (lo + hi) >>> 1;
+            if (arr[mid].stop < key) {
+                lo = mid + 1;
+            } else {
+                hi = mid;
+            }
+        }
+        return lo;
     }
 
     //отрезок
@@ -80,17 +119,16 @@ public class A_QSort {
         int stop;
 
         Segment(int start, int stop) {
-            this.start = start;
-            this.stop = stop;
             //тут вообще-то лучше доделать конструктор на случай если
             //концы отрезков придут в обратном порядке
+            this.start = Math.min(start, stop);
+            this.stop = Math.max(start, stop);
         }
 
         @Override
         public int compareTo(Segment o) {
             //подумайте, что должен возвращать компаратор отрезков
-
-            return 0;
+            return Integer.compare(this.start, o.start);
         }
     }
 
