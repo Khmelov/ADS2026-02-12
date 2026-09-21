@@ -144,6 +144,8 @@ public class ListC<E> implements List<E> {
         int start = size;
         size += size_2;
 
+        if (size_2 == 0 || start == 0 ) { return false; }
+
         Object[] a = c.toArray();
 
         System.arraycopy(a, 0, elements, start, size_2);
@@ -157,6 +159,8 @@ public class ListC<E> implements List<E> {
         int start = size;
         size += size_2;
         Object[] a = c.toArray();
+
+        if (size_2 == 0 || start == 0 ) { return false; }
 
         System.arraycopy(elements, index, elements, size + index - start, start - index);
         System.arraycopy(a, 0, elements, index, size_2);
