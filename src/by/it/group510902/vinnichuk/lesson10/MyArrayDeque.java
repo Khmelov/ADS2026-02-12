@@ -4,7 +4,8 @@ import java.util.Collection;
 import java.util.Iterator;
 import java.util.NoSuchElementException;
 import java.util.Deque;
-
+//двусторонняя очередь на базе массива, кольцевая
+//можно добавлять и с начала, и с конца
 public class MyArrayDeque<E> implements Deque<E> {
     private E[] elements;
     private int head;
@@ -20,18 +21,19 @@ public class MyArrayDeque<E> implements Deque<E> {
     }
 
     @Override
+    //отдаем текущее количество элементов
     public int size(){
         return this.size;
     }
 
     @SuppressWarnings("unchecked")
     private void grow(){
-        int oldCapacity=elements.length;
-        int newCapacity=oldCapacity*2;
-        E[] newElements=(E[]) new Object[newCapacity];
+        int oldCapacity=elements.length; //текущая длина массива
+        int newCapacity=oldCapacity*2; //новая длина
+        E[] newElements=(E[]) new Object[newCapacity]; //новый пустой массив
 
         for(int i=0; i<size; i++){
-            newElements[i]=elements[(head+i)% oldCapacity];
+            newElements[i]=elements[(head+i)% oldCapacity]; //формула кольца
         }
 
         this.elements=newElements;
@@ -39,7 +41,9 @@ public class MyArrayDeque<E> implements Deque<E> {
         this.tail=size;
     }
 
-    @Override public boolean add(E element){
+    @Override
+    //в конец очереди
+    public boolean add(E element){
         addLast(element);
         return true;
     }
@@ -52,6 +56,7 @@ public class MyArrayDeque<E> implements Deque<E> {
         if(size==elements.length){
             grow();
         }
+        //формула нового индекса для головы, слева в самый конец массива
         head=(head - 1 + elements.length) % elements.length;
         elements[head]=element;
         size++;
@@ -65,8 +70,8 @@ public class MyArrayDeque<E> implements Deque<E> {
         if(size==elements.length){
             grow();
         }
-        elements[tail]=element;
-        tail=(tail +1)% elements.length;
+        elements[tail]=element; //кладем элемент в хвост
+        tail=(tail +1)% elements.length; //двигаем хвост вправо на одну позицию
         size++;
     }
 
@@ -88,6 +93,7 @@ public class MyArrayDeque<E> implements Deque<E> {
         if(size==0){
             throw new NoSuchElementException("Очередь пуста.");
         }
+        //предыдущая ячейка от tail
         int lastIndex=(tail-1+elements.length)%elements.length;
         return elements[lastIndex];
     }
@@ -102,9 +108,9 @@ public class MyArrayDeque<E> implements Deque<E> {
         if(size==0){
             return null;
         }
-        E result=elements[head];
-        elements[head]=null;
-        head=(head+1)%elements.length;
+        E result=elements[head]; //элемент, который стоит в голове
+        elements[head]=null; //запомнили и стерли из массива
+        head=(head+1)%elements.length; //двигаем вправо
         size--;
         return result;
     }
@@ -114,14 +120,15 @@ public class MyArrayDeque<E> implements Deque<E> {
         if (size==0){
             return null;
         }
-        tail=(tail-1+elements.length)%elements.length;
-        E result = elements[tail];
+        tail=(tail-1+elements.length)%elements.length; //двигаем назад
+        E result = elements[tail]; //запоминаем и стираем
         elements[tail]=null;
         size--;
         return result;
     }
 
     @Override
+    //кладем в начало очереди
     public void push(E e){
         addFirst(e);
     }
@@ -131,7 +138,7 @@ public class MyArrayDeque<E> implements Deque<E> {
         if(size==0){
             throw new NoSuchElementException("Очередь пуста.");
         }
-        return pollFirst();
+        return pollFirst(); //забираем и удаляем элемент, который первый в очереди, то есть пришел последний=head
     }
 
     @Override

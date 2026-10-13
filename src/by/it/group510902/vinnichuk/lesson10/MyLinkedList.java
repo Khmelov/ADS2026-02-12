@@ -4,11 +4,11 @@ import java.util.Collection;
 import java.util.Iterator;
 import java.util.NoSuchElementException;
 import java.util.Deque;
-
+//двусвязный список
 public class MyLinkedList<E> implements Deque<E> {
 
     private static class Node<E>{
-        E data;
+        E data; //данные узла
         Node<E> next;
         Node<E> prev;
 
@@ -36,14 +36,15 @@ public class MyLinkedList<E> implements Deque<E> {
 
     @Override
     public void addFirst(E element){
-        Node<E> f=first;
+        Node<E> f=first; //запоминаем текущего первого
+        //новый узел(слева null, внутри данные, справа f(бывший первый)
         Node<E> newNode= new Node<>(null, element, f);
-        first=newNode;
+        first=newNode; //новый узел самый первый
         if (f==null){
-            last=newNode;
+            last=newNode; //новый становится еще и последним
         }
         else{
-            f.prev=newNode;
+            f.prev=newNode; //prev у f хватается за новый
         }
         size++;
     }
@@ -51,12 +52,13 @@ public class MyLinkedList<E> implements Deque<E> {
     @Override
     public void addLast(E element){
         Node<E> l=last;
+        //слева l, справа ничего
         Node<E> newNode= new Node<>(l, element, null);
-        last=newNode;
+        last=newNode; //новый последний
         if(l==null){
-            first=newNode;
+            first=newNode; //и самый первый
         } else{
-            l.next=newNode;
+            l.next=newNode; //после старого новый
         }
         size++;
     }
@@ -92,16 +94,16 @@ public class MyLinkedList<E> implements Deque<E> {
         if (first==null){
             return null;
         }
-        E data=first.data;
-        Node<E> next=first.next;
+        E data=first.data; //данные первого узла
+        Node<E> next=first.next; //второй в очереди
         first.data=null;
-        first.next=null;
-        first=next;
+        first.next=null; //удаляем все у первого
+        first=next; //первым становится второй
 
         if(next==null){
-            last=null;
+            last=null; //если только 1 элемент, то все пусто
         } else{
-            next.prev=null;
+            next.prev=null; //у нового первого убираем лево
         }
         size--;
         return data;
@@ -112,48 +114,51 @@ public class MyLinkedList<E> implements Deque<E> {
         if(last==null){
             return null;
         }
-        E data=last.data;
-        Node<E> prev=last.prev;
+        E data=last.data; //данные последнего узла
+        Node<E> prev=last.prev; //предпоследний
         last.data=null;
         last.prev=null;
         last=prev;
 
         if(prev==null){
-            first=null;
+            first=null; //зануляем указатель на первый
         } else{
-            prev.next=null;
+            prev.next=null; //у нового последнего убираем право
         }
         size--;
         return data;
     }
 
+    //удаление по индексу
     public E remove(int index){
         if(index<0 || index>=size){
             throw new IndexOutOfBoundsException("Индекс вне диапазона");
         }
-        Node<E> current=first;
+        Node<E> current=first; //поиск с первого узла
         for (int i=0; i<index; i++){
-            current=current.next;
+            current=current.next; //переходим на следующий
         }
 
-        E savedData=current.data;
-        unlink(current);
+        E savedData=current.data; //нашли -> сохраняем данные
+        unlink(current); //вырезаем узел из цепочки
         return savedData;
     }
 
     @Override
+    //удаление по значению
     public boolean remove(Object o){
         if(o==null){
+            //ищем null с первого пока не найдем null-соседа
             for (Node<E> current=first; current !=null; current= current.next){
                 if(current.data==null){
-                    unlink(current);
+                    unlink(current); //нашли ->вырезаем
                     return true;
                 }
             }
         } else {
             for(Node<E> current=first; current != null; current=current.next){
                 if(o.equals(current.data)){
-                    unlink(current);
+                    unlink(current); //вырезаем, если нашли
                     return true;
                 }
             }
@@ -161,24 +166,25 @@ public class MyLinkedList<E> implements Deque<E> {
         return false;
     }
 
+    //удаление среднего и соединение соседей
     private void unlink(Node<E> current){
-        Node<E> next=current.next;
-        Node<E> prev=current.prev;
+        Node<E> next=current.next; //справа от
+        Node<E> prev=current.prev; //слева от
 
         if(prev==null){
-            first=next;
+            first=next; //слева ничего, то сосед справа первый
         } else{
-            prev.next=next;
-            current.prev=null;
+            prev.next=next; //левый соединяется с правым
+            current.prev=null; //левая ссылка у удаляемого null
         }
 
         if(next==null){
-            last=prev;
+            last=prev; //справа ничего, значит левый становится последним
         } else {
-            next.prev=prev;
-            current.next=null;
+            next.prev=prev; //правый соединяется с левым
+            current.next=null; //правая ссылка у удаляемого null
         }
-        current.data=null;
+        current.data=null; //удаляем данные вырезанного
         size--;
     }
 
