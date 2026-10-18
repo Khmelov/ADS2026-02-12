@@ -4,10 +4,11 @@ import java.util.Collection;
 import java.util.Iterator;
 import java.util.NoSuchElementException;
 import java.util.Set;
+//всегда отсортированный массив с бинарным поиском
 public class MyTreeSet<E> implements Set<E> {
 
     private static final int DEFAULT_CAPACITY=10;
-    private Object[] elements;
+    private Object[] elements; //массив значений
     private int size;
 
     public MyTreeSet(){
@@ -34,9 +35,11 @@ public class MyTreeSet<E> implements Set<E> {
                 return mid;
             }
         }
+        //если не нашли, то это позиция куда вставить элемент
         return -(low+1);
     }
 
+    //увеличение массива
     private void ensureCapacity(){
         if (size==elements.length){
             Object[] newElements=new Object[elements.length*2];
@@ -68,7 +71,7 @@ public class MyTreeSet<E> implements Set<E> {
         if (e==null){
             throw new NullPointerException("Не поддерживает null элементы");
         }
-
+        //неотрицательный индекс значит, что элемент есть
         int index=binarySearch(e);
         if(index >=0){
             return false;
@@ -76,6 +79,8 @@ public class MyTreeSet<E> implements Set<E> {
 
         int insertIndex= -(index+1);
         ensureCapacity();
+        //раскодируем позицию
+        //все сдвигаем вправо
 
         System.arraycopy(elements, insertIndex, elements, insertIndex +1, size-insertIndex);
         elements[insertIndex]=e;
@@ -87,7 +92,9 @@ public class MyTreeSet<E> implements Set<E> {
     public boolean contains(Object o){
         if (o==null) return false;
         try{
+            //если индекс >=0, то есть
             return binarySearch(o) >= 0;
+            //исключение, если добавляют другой тип данных
         } catch (ClassCastException e) {
             return false;
         }
@@ -98,14 +105,17 @@ public class MyTreeSet<E> implements Set<E> {
         if (o==null) return false;
         try {
             int index=binarySearch(o);
+            //нет элемента
             if (index <0){
                 return false;
             }
-
+        //сколько элементов находится справа от удаляемого
             int numMoved=size-index-1;
+            //сдвигаем влево и затираем удаляемый
             if (numMoved > 0){
                 System.arraycopy(elements, index+1, elements, index, numMoved);
             }
+            //-размер и зануляем бывшую последнюю
             elements[--size]=null;
             return true;
         } catch (ClassCastException e){
@@ -152,6 +162,7 @@ public class MyTreeSet<E> implements Set<E> {
     }
 
     @Override
+    //удаляет все элементы, которые совпадают с коллекцией
     public boolean removeAll(Collection<?> c){
         boolean modified=false;
         for(Object e : c){
@@ -163,6 +174,7 @@ public class MyTreeSet<E> implements Set<E> {
     }
 
     @Override
+    //те, которые совпадают оставляем
     @SuppressWarnings("unchecked")
     public boolean retainAll(Collection<?> c){
         boolean modified=false;
