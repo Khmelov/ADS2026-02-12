@@ -1,7 +1,5 @@
 package by.it.group551004.yakhnin.lesson11;
 
-import by.it.group551003.parkhaniuk.lesson10.MyLinkedList;
-
 import java.util.Collection;
 import java.util.Iterator;
 import java.util.Set;
@@ -38,9 +36,6 @@ public class MyTreeSet<E> implements Set<E> {
         return -(low + 1);
     }
 
-    /////////////////////////////////////////////////////////////////////////
-    //////               Обязательные к реализации методы             ///////
-    /////////////////////////////////////////////////////////////////////////
 
     @Override
     public String toString() {
@@ -163,10 +158,6 @@ public class MyTreeSet<E> implements Set<E> {
         }
         return modified;
     }
-
-    /////////////////////////////////////////////////////////////////////////
-    //////               Остальные методы интерфейса Set              ///////
-    /////////////////////////////////////////////////////////////////////////
 
     @Override
     public Iterator<E> iterator() {
