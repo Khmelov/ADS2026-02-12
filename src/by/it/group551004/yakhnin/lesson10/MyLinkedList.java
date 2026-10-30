@@ -22,7 +22,6 @@ public class MyLinkedList<E> implements Deque<E> {
     private Node<E> last;
     private int size;
 
-    // ==================== Обязательные ====================
 
     @Override
     public boolean add(E element) {
@@ -37,7 +36,6 @@ public class MyLinkedList<E> implements Deque<E> {
         if(last == null) last = newNode;
         first = newNode;
         size++;
-        // TODO
     }
 
     @Override
@@ -169,7 +167,6 @@ public class MyLinkedList<E> implements Deque<E> {
         return sb.append("]").toString();
     }
 
-    // ==================== Вспомогательный метод ====================
 
     private E unlink(Node<E> node) {
         E old = node.item;
@@ -184,8 +181,7 @@ public class MyLinkedList<E> implements Deque<E> {
         return old;
     }
 
-    // ==================== Заглушки ====================
-    // Их можно не реализовывать — задание этого не требует.
+
 
     @Override public boolean offer(E e) { return add(e); }
     @Override public boolean offerFirst(E e) { addFirst(e); return true; }

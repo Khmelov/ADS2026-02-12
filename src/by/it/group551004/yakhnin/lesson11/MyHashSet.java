@@ -26,8 +26,6 @@ public class MyHashSet<E> implements Set<E> {
         size = 0;
     }
 
-    // ==================== Обязательные ====================
-
     @Override
     public int size() {
         return size;
@@ -48,26 +46,49 @@ public class MyHashSet<E> implements Set<E> {
 
     @Override
     public boolean add(E element) {
-
-        // TODO: если size > capacity * LOAD_FACTOR → resize()
-        // TODO: вычислить index, пройтись по цепочке,
-        //       если нашли equals — return false
-        //       иначе вставить в голову списка, size++, return true
-        return false;
+        if (size >= buckets.length * LOAD_FACTOR) {
+            resize();
+        }
+        int index = indexFor(element);
+        for (Node<E> cur = buckets[index]; cur != null; cur = cur.next) {
+            if (equalsNullable(cur.item, element)) {
+                return false;
+            }
+        }
+        buckets[index] = new Node<>(element, buckets[index]);
+        size++;
+        return true;
     }
 
     @Override
     public boolean remove(Object o) {
-        // TODO: найти бакет, пройтись по цепочке,
-        //       разорвать связь, size--, return true
-        //       если не нашли — return false
+        int index = indexFor(o);
+        Node<E> cur = buckets[index];
+        Node<E> prev = null;
+        while (cur != null) {
+            if (equalsNullable(cur.item, o)) {
+                if (prev == null) {
+                    buckets[index] = cur.next;
+                } else {
+                    prev.next = cur.next;
+                }
+                size--;
+                return true;
+            }
+            prev = cur;
+            cur = cur.next;
+        }
         return false;
     }
 
     @Override
     public boolean contains(Object o) {
-        // TODO: найти бакет, пройтись по цепочке,
-        //       вернуть true, если equals совпал
+        int index = indexFor(o);
+        for (Node<E> cur = buckets[index]; cur != null; cur = cur.next) {
+            if (equalsNullable(cur.item, o)) {
+                return true;
+            }
+        }
         return false;
     }
 
@@ -85,7 +106,9 @@ public class MyHashSet<E> implements Set<E> {
         return sb.append("]").toString();
     }
 
-    // ==================== Вспомогательные ====================
+    private static boolean equalsNullable(Object a, Object b) {
+        return a == null ? b == null : a.equals(b);
+    }
 
     private int indexFor(Object o) {
         int h = (o == null) ? 0 : o.hashCode();
@@ -100,13 +123,11 @@ public class MyHashSet<E> implements Set<E> {
         for (int i = 0; i < old.length; i++) {
             for (Node<E> cur = old[i]; cur != null; ) {
                 Node<E> next = cur.next;
-                add(cur.item);   // перехеширование
+                add(cur.item);
                 cur = next;
             }
         }
     }
-
-    // ==================== Заглушки ====================
 
     @Override public Iterator<E> iterator() { throw new UnsupportedOperationException(); }
     @Override public Object[] toArray() { throw new UnsupportedOperationException(); }
