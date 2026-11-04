@@ -3,10 +3,11 @@ package by.it.group551003.meshchenko.lesson12;
 import java.util.*;
 
 public class MySplayMap implements NavigableMap<Integer, String> {
+
     private static class Node {
         Integer key;
         String value;
-        Node left, right;
+        Node left, right, parent;
         Node(Integer key, String value) {
             this.key = key;
             this.value = value;
@@ -16,19 +17,101 @@ public class MySplayMap implements NavigableMap<Integer, String> {
     private Node root;
     private int size;
 
-    public MySplayMap() {
-        root = null;
-        size = 0;
+    public MySplayMap() { root = null; size = 0; }
+
+    @Override public int size() { return size; }
+    @Override public boolean isEmpty() { return size == 0; }
+    @Override public void clear() { root = null; size = 0; }
+
+    private void rotateLeft(Node x) {
+        Node y = x.right;
+        x.right = y.left;
+        if (y.left != null) y.left.parent = x;
+        y.parent = x.parent;
+        if (x.parent == null) root = y;
+        else if (x == x.parent.left) x.parent.left = y;
+        else x.parent.right = y;
+        y.left = x;
+        x.parent = y;
+    }
+
+    private void rotateRight(Node x) {
+        Node y = x.left;
+        x.left = y.right;
+        if (y.right != null) y.right.parent = x;
+        y.parent = x.parent;
+        if (x.parent == null) root = y;
+        else if (x == x.parent.right) x.parent.right = y;
+        else x.parent.left = y;
+        y.right = x;
+        x.parent = y;
+    }
+
+    private void splay(Node x) {
+        while (x.parent != null) {
+            Node p = x.parent;
+            Node g = p.parent;
+            if (g == null) {
+                if (x == p.left) rotateRight(p);
+                else rotateLeft(p);
+            } else if (x == p.left && p == g.left) {
+                rotateRight(g);
+                rotateRight(p);
+            } else if (x == p.right && p == g.right) {
+                rotateLeft(g);
+                rotateLeft(p);
+            } else if (x == p.right && p == g.left) {
+                rotateLeft(p);
+                rotateRight(g);
+            } else {
+                rotateRight(p);
+                rotateLeft(g);
+            }
+        }
+        root = x;
+    }
+
+    private Node findNode(Integer key) {
+        Node current = root;
+        Node last = null;
+        while (current != null) {
+            last = current;
+            int cmp = key.compareTo(current.key);
+            if (cmp < 0) current = current.left;
+            else if (cmp > 0) current = current.right;
+            else return current;
+        }
+        if (last != null) splay(last);
+        return null;
     }
 
     @Override
-    public int size() { return size; }
+    public String get(Object key) {
+        if (key == null) return null;
+        Node node = findNode((Integer) key);
+        if (node == null) return null;
+        splay(node);
+        return node.value;
+    }
 
     @Override
-    public boolean isEmpty() { return size == 0; }
+    public boolean containsKey(Object key) {
+        if (key == null) return false;
+        Node node = findNode((Integer) key);
+        if (node != null) splay(node);
+        return node != null;
+    }
 
     @Override
-    public void clear() { root = null; size = 0; }
+    public boolean containsValue(Object value) {
+        return containsValueHelper(root, value);
+    }
+
+    private boolean containsValueHelper(Node node, Object value) {
+        if (node == null) return false;
+        if (value == null ? node.value == null : value.equals(node.value)) return true;
+        return containsValueHelper(node.left, value) || containsValueHelper(node.right, value);
+    }
 
     @Override
     public String put(Integer key, String value) {
@@ -43,101 +126,48 @@ public class MySplayMap implements NavigableMap<Integer, String> {
         while (current != null) {
             parent = current;
             int cmp = key.compareTo(current.key);
-            if (cmp < 0) {
-                current = current.left;
-            } else if (cmp > 0) {
-                current = current.right;
-            } else {
+            if (cmp < 0) current = current.left;
+            else if (cmp > 0) current = current.right;
+            else {
                 String old = current.value;
                 current.value = value;
+                splay(current);
                 return old;
             }
         }
         Node newNode = new Node(key, value);
-        if (key.compareTo(parent.key) < 0) {
-            parent.left = newNode;
-        } else {
-            parent.right = newNode;
-        }
+        newNode.parent = parent;
+        if (key.compareTo(parent.key) < 0) parent.left = newNode;
+        else parent.right = newNode;
         size++;
+        splay(newNode);
         return null;
-    }
-
-    @Override
-    public String get(Object key) {
-        if (key == null) return null;
-        Node current = root;
-        while (current != null) {
-            int cmp = ((Integer) key).compareTo(current.key);
-            if (cmp < 0) current = current.left;
-            else if (cmp > 0) current = current.right;
-            else return current.value;
-        }
-        return null;
-    }
-
-    @Override
-    public boolean containsKey(Object key) {
-        return get(key) != null;
-    }
-
-    @Override
-    public boolean containsValue(Object value) {
-        return containsValue(root, value);
-    }
-
-    private boolean containsValue(Node node, Object value) {
-        if (node == null) return false;
-        if (value == null ? node.value == null : value.equals(node.value)) {
-            return true;
-        }
-        return containsValue(node.left, value) || containsValue(node.right, value);
     }
 
     @Override
     public String remove(Object key) {
         if (key == null) return null;
-        Node parent = null;
-        Node current = root;
-        while (current != null) {
-            int cmp = ((Integer) key).compareTo(current.key);
-            if (cmp < 0) {
-                parent = current;
-                current = current.left;
-            } else if (cmp > 0) {
-                parent = current;
-                current = current.right;
-            } else {
-                String old = current.value;
-                if (current.left == null && current.right == null) {
-                    if (parent == null) root = null;
-                    else if (parent.left == current) parent.left = null;
-                    else parent.right = null;
-                } else if (current.left == null) {
-                    if (parent == null) root = current.right;
-                    else if (parent.left == current) parent.left = current.right;
-                    else parent.right = current.right;
-                } else if (current.right == null) {
-                    if (parent == null) root = current.left;
-                    else if (parent.left == current) parent.left = current.left;
-                    else parent.right = current.left;
-                } else {
-                    Node succParent = current;
-                    Node succ = current.right;
-                    while (succ.left != null) {
-                        succParent = succ;
-                        succ = succ.left;
-                    }
-                    current.key = succ.key;
-                    current.value = succ.value;
-                    if (succParent.left == succ) succParent.left = succ.right;
-                    else succParent.right = succ.right;
-                }
-                size--;
-                return old;
-            }
+        Node node = findNode((Integer) key);
+        if (node == null) return null;
+        splay(node);
+        String old = node.value;
+        Node leftTree = node.left;
+        Node rightTree = node.right;
+        size--;
+        if (leftTree == null) {
+            root = rightTree;
+            if (rightTree != null) rightTree.parent = null;
+        } else {
+            leftTree.parent = null;
+            if (rightTree != null) rightTree.parent = null;
+            root = leftTree;
+            Node max = leftTree;
+            while (max.right != null) max = max.right;
+            splay(max);
+            max.right = rightTree;
+            if (rightTree != null) rightTree.parent = max;
         }
-        return null;
+        return old;
     }
 
     @Override
@@ -145,7 +175,7 @@ public class MySplayMap implements NavigableMap<Integer, String> {
         if (size == 0) return "{}";
         StringBuilder sb = new StringBuilder("{");
         inOrder(root, sb);
-        if (sb.length() > 1) sb.setLength(sb.length() - 2);
+        sb.setLength(sb.length() - 2);
         return sb.append("}").toString();
     }
 
@@ -173,11 +203,10 @@ public class MySplayMap implements NavigableMap<Integer, String> {
     private void addToSub(Node node, MySplayMap sub, Integer key, boolean head, boolean inclusive) {
         if (node == null) return;
         addToSub(node.left, sub, key, head, inclusive);
+        int cmp = node.key.compareTo(key);
         if (head) {
-            int cmp = node.key.compareTo(key);
             if (cmp < 0 || (inclusive && cmp == 0)) sub.put(node.key, node.value);
         } else {
-            int cmp = node.key.compareTo(key);
             if (cmp > 0 || (inclusive && cmp == 0)) sub.put(node.key, node.value);
         }
         addToSub(node.right, sub, key, head, inclusive);
@@ -215,12 +244,8 @@ public class MySplayMap implements NavigableMap<Integer, String> {
         Integer result = null;
         while (current != null) {
             int cmp = key.compareTo(current.key);
-            if (cmp > 0) {
-                result = current.key;
-                current = current.right;
-            } else {
-                current = current.left;
-            }
+            if (cmp > 0) { result = current.key; current = current.right; }
+            else current = current.left;
         }
         return result;
     }
@@ -231,12 +256,8 @@ public class MySplayMap implements NavigableMap<Integer, String> {
         Integer result = null;
         while (current != null) {
             int cmp = key.compareTo(current.key);
-            if (cmp >= 0) {
-                result = current.key;
-                current = current.right;
-            } else {
-                current = current.left;
-            }
+            if (cmp >= 0) { result = current.key; current = current.right; }
+            else current = current.left;
         }
         return result;
     }
@@ -247,12 +268,8 @@ public class MySplayMap implements NavigableMap<Integer, String> {
         Integer result = null;
         while (current != null) {
             int cmp = key.compareTo(current.key);
-            if (cmp <= 0) {
-                result = current.key;
-                current = current.left;
-            } else {
-                current = current.right;
-            }
+            if (cmp <= 0) { result = current.key; current = current.left; }
+            else current = current.right;
         }
         return result;
     }
@@ -263,12 +280,8 @@ public class MySplayMap implements NavigableMap<Integer, String> {
         Integer result = null;
         while (current != null) {
             int cmp = key.compareTo(current.key);
-            if (cmp < 0) {
-                result = current.key;
-                current = current.left;
-            } else {
-                current = current.right;
-            }
+            if (cmp < 0) { result = current.key; current = current.left; }
+            else current = current.right;
         }
         return result;
     }
