@@ -69,7 +69,7 @@ public class MyHashSet<E> implements Set<E> {
             current = current.next;
         }
 
-        // Создаем новый узел и добавляем его в начало списка (коллизия разрешается цепочкой)
+        // Создаем новый узел и добавляем его в начало списка
         Node<E> newNode = new Node<>(e, table[index]);
         table[index] = newNode;
         size++;
