@@ -6,7 +6,7 @@ import java.util.Set;
 
 public class MyTreeSet<E> implements Set<E> {
 
-    private Object[] elements = new Object[16]; // отсортированный массив
+    private Object[] elements = new Object[16];
     private int size;
 
     @SuppressWarnings("unchecked")
