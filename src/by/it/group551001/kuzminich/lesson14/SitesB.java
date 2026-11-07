@@ -16,22 +16,13 @@ import java.util.Scanner;
  */
 public class SitesB {
 
-    // true  - по возрастанию (как написано в тексте задания)
-    // false - по убыванию     (как показано в примере "5 3 2 2 2 2")
     static final boolean ASCENDING = false;
 
-    static int[] parent;   // parent[i] - родитель сайта i
-    static int[] size;     // size[i]   - размер множества (верен для корней)
+    static int[] parent;
+    static int[] size;
 
-    // Соответствие "адрес сайта -> номер", чтобы работать с числами, а не со строками
     static HashMap<String, Integer> ids = new HashMap<>();
 
-    /**
-     * Возвращает номер сайта; если сайт встретился впервые, присваивает ему новый номер.
-     *
-     * @param name адрес сайта
-     * @return номер сайта (0, 1, 2, ...)
-     */
     static int getId(String name) {
         // HashMap.get(key) - возвращает значение по ключу или null, если ключа нет
         Integer id = ids.get(name);
@@ -42,12 +33,6 @@ public class SitesB {
         return id;
     }
 
-    /**
-     * Находит корень множества сайта x (со сжатием путей).
-     *
-     * @param x номер сайта
-     * @return номер корня
-     */
     static int find(int x) {
         int root = x;
         while (parent[root] != root) {
@@ -61,12 +46,6 @@ public class SitesB {
         return root;
     }
 
-    /**
-     * Объединяет множества сайтов a и b (меньшее подвешивается к большему).
-     *
-     * @param a номер первого сайта
-     * @param b номер второго сайта
-     */
     static void union(int a, int b) {
         int ra = find(a);
         int rb = find(b);
@@ -83,13 +62,10 @@ public class SitesB {
     }
 
     public static void main(String[] args) {
-        // ВАЖНО: static-поле живёт, пока работает JVM, а тесты вызывают main несколько раз подряд.
-        // clear() удаляет все пары из HashMap (void), иначе номера сайтов от прошлого запуска останутся.
         ids.clear();
 
         Scanner sc = new Scanner(System.in);
 
-        // 1) читаем все строки до "end"
         ArrayList<String> lines = new ArrayList<>();   // ArrayList - список с изменяемой длиной
         while (sc.hasNextLine()) {                     // hasNextLine() - есть ли ещё строка (boolean)
             String line = sc.nextLine().trim();        // nextLine() - читает строку целиком; trim() - убирает пробелы по краям
@@ -103,13 +79,13 @@ public class SitesB {
         }
 
         // 2) превращаем адреса в номера
-        int m = lines.size();                          // size() - количество элементов в списке
-        int[] ea = new int[m];                         // ea[k], eb[k] - концы k-й связи
+        int m = lines.size();
+        int[] ea = new int[m];
         int[] eb = new int[m];
-        int used = 0;                                  // сколько связей реально разобрано
+        int used = 0;
         for (int k = 0; k < m; k++) {
-            String line = lines.get(k);                // get(i) - элемент списка с индексом i
-            int plus = line.indexOf('+');              // indexOf(c) - индекс первого символа c или -1, если его нет
+            String line = lines.get(k);
+            int plus = line.indexOf('+');
             if (plus < 0) {
                 continue;                              // строка без "+" пропускаем
             }
@@ -120,7 +96,6 @@ public class SitesB {
             used++;
         }
 
-        // 3) строим DSU по уже известному числу сайтов
         int n = ids.size();
         parent = new int[n];
         size = new int[n];
@@ -132,7 +107,6 @@ public class SitesB {
             union(ea[k], eb[k]);
         }
 
-        // 4) собираем размеры кластеров
         int[] sizes = new int[n];
         int count = 0;
         for (int i = 0; i < n; i++) {
@@ -143,7 +117,6 @@ public class SitesB {
         }
         Arrays.sort(sizes, 0, count);                  // сортировка по возрастанию
 
-        // 5) вывод
         StringBuilder out = new StringBuilder();
         for (int i = 0; i < count; i++) {
             int value = ASCENDING ? sizes[i] : sizes[count - 1 - i];

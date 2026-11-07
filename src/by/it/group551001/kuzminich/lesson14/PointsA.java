@@ -3,15 +3,9 @@ import java.util.Arrays;
 import java.util.Locale;
 import java.util.Scanner;
 
-/**
- * Кластеризация точек в 3D с помощью DSU.
- *
- * Две точки объединяются, если евклидово расстояние между ними лежит в [0, D),
- * то есть строго меньше D. Эвристики DSU: по размеру поддерева + сжатие путей.
- *
- * Вход:  D N, затем N строк "X Y Z".
- * Выход: размеры кластеров по возрастанию через пробел.
- */
+
+//Disjoint Set Union, система непересекающихся множеств
+
 public class PointsA {
 
     // true  - по возрастанию (как написано в тексте задания)
@@ -21,12 +15,7 @@ public class PointsA {
     static int[] parent;   // parent[i] - родитель точки i в лесе DSU
     static int[] size;     // size[i]   - размер множества (верен для корней)
 
-    /**
-     * Находит корень множества точки x (со сжатием путей).
-     *
-     * @param x номер точки
-     * @return номер корня
-     */
+    // поиск корня со сжатием путей
     static int find(int x) {
         int root = x;
         while (parent[root] != root) {
@@ -40,12 +29,9 @@ public class PointsA {
         return root;
     }
 
-    /**
-     * Объединяет множества точек a и b (меньшее подвешивается к большему).
-     *
-     * @param a номер первой точки
-     * @param b номер второй точки
-     */
+
+    //Объединяет множества точек a и b (меньшее подвешивается к большему).
+
     static void union(int a, int b) {
         int ra = find(a);
         int rb = find(b);
@@ -61,15 +47,12 @@ public class PointsA {
         size[ra] += size[rb];
     }
 
-    /**
-     * Проверяет, что расстояние между точками p и q строго меньше d.
-     * Сравниваем КВАДРАТЫ расстояний, чтобы не вызывать Math.sqrt (быстрее и точнее).
-     *
-     * @param p координаты первой точки {x, y, z}
-     * @param q координаты второй точки {x, y, z}
-     * @param d допустимое расстояние D
-     * @return true, если расстояние попадает в [0, D)
-     */
+
+    //координаты первой точки {x, y, z}
+    //координаты второй точки {x, y, z}
+    //допустимое расстояние D
+    //return true, если расстояние попадает в [0, D)
+
     static boolean isClose(double[] p, double[] q, double d) {
         double dx = p[0] - q[0];
         double dy = p[1] - q[1];
@@ -80,11 +63,10 @@ public class PointsA {
     public static void main(String[] args) {
         Scanner sc = new Scanner(System.in);
         // useLocale(Locale.US) - задаёт правила разбора чисел: десятичная ТОЧКА (1.5), а не запятая.
-        // Без этого на русской Windows nextDouble() может не прочитать "1.5".
         sc.useLocale(Locale.US);
 
-        double d = sc.nextDouble();   // nextDouble() - читает следующее число и возвращает double
-        int n = sc.nextInt();         // nextInt()    - читает следующее целое и возвращает int
+        double d = sc.nextDouble();
+        int n = sc.nextInt();
 
         double[][] pts = new double[n][3];   // n точек по 3 координаты
         for (int i = 0; i < n; i++) {
@@ -119,7 +101,6 @@ public class PointsA {
             }
         }
 
-        // Arrays.sort(a, from, to) - сортирует по возрастанию элементы a[from] ... a[to - 1] (void)
         Arrays.sort(sizes, 0, count);
 
         StringBuilder out = new StringBuilder();
