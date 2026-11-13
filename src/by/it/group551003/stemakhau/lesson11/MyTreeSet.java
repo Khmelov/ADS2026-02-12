@@ -14,7 +14,6 @@ public class MyTreeSet<E> implements Set<E> {
         array = new Object[DEFAULT_CAPACITY];
     }
 
-    // Бинарный поиск. Возвращает индекс, если найден, иначе -(точка вставки + 1)
     private int binarySearch(Object key) {
         int low = 0;
         int high = size - 1;
