@@ -1,5 +1,4 @@
-//package by.it.group551002.mazin.lesson10;
-package lesson10;
+package by.it.group551002.mazin.lesson10;
 
 import java.util.Collection;
 import java.util.Deque;
