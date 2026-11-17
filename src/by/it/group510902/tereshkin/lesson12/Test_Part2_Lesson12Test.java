@@ -1,4 +1,4 @@
-package by.it.a_khmelev.lesson12;
+package by.it.group510902.tereshkin.lesson12;
 
 
 import by.it.HomeWork;
