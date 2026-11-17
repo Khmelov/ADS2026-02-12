@@ -175,7 +175,6 @@ public class ListC<E> implements List<E> {
         return changed;
     }
 
-    // ---- заглушки (методов нет в тестах) ----
 
     @Override public List<E> subList(int fromIndex, int toIndex) { throw new UnsupportedOperationException(); }
     @Override public ListIterator<E> listIterator(int index) { throw new UnsupportedOperationException(); }

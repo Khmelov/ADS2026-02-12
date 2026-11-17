@@ -120,7 +120,6 @@ public class ListB<E> implements List<E> {
         return -1;
     }
 
-    // ---- заглушки (методы уровня C) ----
 
     @Override public boolean containsAll(Collection<?> c) { throw new UnsupportedOperationException(); }
     @Override public boolean addAll(Collection<? extends E> c) { throw new UnsupportedOperationException(); }

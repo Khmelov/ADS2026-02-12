@@ -45,7 +45,7 @@ public class ListA<E> implements List<E> {
         return size;
     }
 
-    // ---- заглушки ----
+
 
     @Override public void add(int index, E element) { throw new UnsupportedOperationException(); }
     @Override public boolean remove(Object o) { throw new UnsupportedOperationException(); }
