@@ -16,6 +16,7 @@ public class Test_Part2_Lesson13 extends HomeWork {
         run("0 -> 1, 0 -> 2, 0 -> 2, 1 -> 3, 1 -> 3, 2 -> 3", true).include("0 1 2 3");
         run("A -> B, A -> C, B -> D, C -> D", true).include("A B C D");
         run("A -> B, A -> C, B -> D, C -> D, A -> D", true).include("A B C D");
+        run("A -> B, A -> C, B -> D, C -> D, A -> D, A -> B, A -> C, B -> D, C -> D, A -> D\"", true).include("A B C D");
         //Дополните эти тесты СВОИМИ более сложными примерами и проверьте их работоспособность.
         //Параметр метода run - это ввод. Параметр метода include - это вывод.
         //Общее число примеров должно быть не менее 20 (сейчас их 8).
@@ -26,6 +27,7 @@ public class Test_Part2_Lesson13 extends HomeWork {
         run("0 -> 1", true).include("no").exclude("yes");
         run("0 -> 1, 1 -> 2", true).include("no").exclude("yes");
         run("0 -> 1, 1 -> 2, 2 -> 0", true).include("yes").exclude("no");
+        run("0 -> 5,0 -> 6");
         //Дополните эти тесты СВОИМИ более сложными примерами и проверьте их работоспособность.
         //Параметр метода run - это ввод. Параметр метода include - это вывод.
         //Общее число примеров должно быть не менее 12 (сейчас их 3).
@@ -40,6 +42,8 @@ public class Test_Part2_Lesson13 extends HomeWork {
         //Дополните эти тесты СВОИМИ более сложными примерами и проверьте их работоспособность.
         //Параметр метода run - это ввод. Параметр метода include - это вывод.
         //Общее число примеров должно быть не менее 8 (сейчас их 2).
+//        run("C -> B", true)
+//                .include("C\nABDHI\nE\nFGK");
     }
 
 
