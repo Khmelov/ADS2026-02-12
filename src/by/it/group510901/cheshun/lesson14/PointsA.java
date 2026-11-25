@@ -65,7 +65,6 @@ public class PointsA {
         }
 
         List<Integer> res = new ArrayList<>(cnt.values());
-        // В тестах ожидается порядок по убыванию (например, "60 2 1")
         Collections.sort(res, Collections.reverseOrder());
 
         StringBuilder sb = new StringBuilder();

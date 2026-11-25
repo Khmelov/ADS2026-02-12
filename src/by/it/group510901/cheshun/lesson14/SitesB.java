@@ -74,7 +74,6 @@ public class SitesB {
         scanner.close();
 
         List<Integer> sizes = dsu.getClusterSizes();
-        // Тест ожидает убывающий порядок
         sizes.sort(Collections.reverseOrder());
 
         StringBuilder sb = new StringBuilder();
