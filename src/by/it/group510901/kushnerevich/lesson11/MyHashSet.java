@@ -11,7 +11,7 @@ public class MyHashSet<E> implements Set<E> {
     private static final int DEFAULT_CAPACITY = 16;   // степень двойки — удобно
     private static final double LOAD_FACTOR = 0.75;   // порог заполнения
 
-    /** Узел односвязного списка (для цепочек коллизий). */
+    // Узел односвязного списка (для цепочек коллизий)
     private static class Node<E> {
         E value;
         int hash;              // кэшируем hashCode, чтобы не считать каждый раз
@@ -53,7 +53,7 @@ public class MyHashSet<E> implements Set<E> {
         return size == 0;
     }
 
-    /** Добавить элемент. true — если его раньше не было. */
+    //Добавить элемент. true — если его раньше не было
     @Override
     public boolean add(E element) {
         if (element == null) throw new NullPointerException("null не разрешён");

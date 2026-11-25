@@ -15,7 +15,7 @@ public class MyLinkedHashSet<E> implements Set<E> {
     private static class Node<E> {
         E value;
         int hash;
-        Node<E> next;            // коллизии в бакете
+        Node<E> next;
         Node<E> before, after;   // порядок добавления
 
         Node(E value, int hash, Node<E> next) {
