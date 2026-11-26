@@ -1,4 +1,4 @@
-package lesson12;
+package by.it.group551002.mazin.lesson12;
 
 import java.util.Collection;
 import java.util.Map;
