@@ -118,8 +118,6 @@ public class MyHashSet<E> implements Set<E> {
         return sb.append("]").toString();
     }
 
-    // ------- остальное (не обязательно для теста, но нужно для Set) -------
-
     @Override public Iterator<E> iterator() { throw new UnsupportedOperationException(); }
     @Override public Object[] toArray() { throw new UnsupportedOperationException(); }
     @Override public <T> T[] toArray(T[] a) { throw new UnsupportedOperationException(); }
