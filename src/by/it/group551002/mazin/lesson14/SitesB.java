@@ -1,4 +1,4 @@
-package lesson14;
+package by.it.group551002.mazin.lesson14;
 
 import java.io.BufferedReader;
 import java.io.IOException;

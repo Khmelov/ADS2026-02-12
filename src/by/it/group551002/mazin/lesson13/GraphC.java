@@ -1,4 +1,4 @@
-package lesson13;
+package by.it.group551002.mazin.lesson13;
 
 import java.util.*;
 
