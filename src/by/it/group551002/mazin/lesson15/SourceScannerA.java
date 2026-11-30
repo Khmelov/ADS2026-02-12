@@ -1,9 +1,9 @@
+
 package lesson15;
 
 import java.io.File;
 import java.io.IOException;
 import java.nio.ByteBuffer;
-import java.nio.charset.CharsetDecoder;
 import java.nio.charset.CodingErrorAction;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
@@ -16,115 +16,163 @@ import java.util.stream.Stream;
 
 public class SourceScannerA {
 
-    // Вспомогательный класс для хранения результата по каждому файлу
-    private static class FileData {
+    private static class FileInfo {
+        final String path;
         final int size;
-        final String relativePath;
 
-        FileData(int size, String relativePath) {
+        FileInfo(String path, int size) {
+            this.path = path;
             this.size = size;
-            this.relativePath = relativePath;
         }
     }
 
-    public static void main(String[] args) {
-        String src = System.getProperty("user.dir") + File.separator + "src" + File.separator;
-        Path srcPath = Paths.get(src);
+    public static void main(String[] args) throws IOException {
 
-        if (!Files.exists(srcPath) || !Files.isDirectory(srcPath)) {
-            System.err.println("Каталог src не найден: " + src);
-            return;
-        }
+        String src = System.getProperty("user.dir")
+                + File.separator + "src" + File.separator;
 
-        List<FileData> results = new ArrayList<>();
+        Path root = Paths.get(src);
 
-        // Настраиваем декодер для игнорирования MalformedInputException
-        CharsetDecoder decoder = StandardCharsets.UTF_8.newDecoder()
-                .onMalformedInput(CodingErrorAction.IGNORE)
-                .onUnmappableCharacter(CodingErrorAction.IGNORE);
+        List<FileInfo> result = new ArrayList<>();
 
-        try (Stream<Path> paths = Files.walk(srcPath)) {
-            paths.filter(Files::isRegularFile)
+        // Обходим все файлы в src и подкаталогах
+        try (Stream<Path> files = Files.walk(root)) {
+
+            files.filter(Files::isRegularFile)
                     .filter(path -> path.toString().endsWith(".java"))
                     .forEach(path -> {
-                        try {
-                            // Читаем байты и декодируем с игнорированием битых символов
-                            byte[] rawBytes = Files.readAllBytes(path);
-                            String content = decoder.decode(ByteBuffer.wrap(rawBytes)).toString();
 
-                            // Исключаем файлы с тестами
-                            if (content.contains("@Test") || content.contains("org.junit.Test")) {
+                        try {
+                            // Читаем файл с игнорированием ошибок UTF-8
+                            byte[] bytes = Files.readAllBytes(path);
+
+                            String text = StandardCharsets.UTF_8.newDecoder()
+                                    .onMalformedInput(CodingErrorAction.IGNORE)
+                                    .onUnmappableCharacter(CodingErrorAction.IGNORE)
+                                    .decode(ByteBuffer.wrap(bytes))
+                                    .toString();
+
+                            // Пропускаем тестовые файлы
+                            if (text.contains("@Test")
+                                    || text.contains("org.junit.Test")) {
                                 return;
                             }
 
-                            // Обработка текста за O(n)
-                            String processedText = processContent(content);
+                            // Удаляем package и import
+                            text = removePackageAndImports(text);
 
-                            // Вычисляем размер в байтах (в UTF-8) и относительный путь
-                            int byteSize = processedText.getBytes(StandardCharsets.UTF_8).length;
-                            String relPath = srcPath.relativize(path).toString();
+                            // Удаляем символы с кодом < 33 по краям
+                            text = trimText(text);
 
-                            results.add(new FileData(byteSize, relPath));
+                            // Вычисляем размер в байтах UTF-8
+                            int size = text.getBytes(StandardCharsets.UTF_8).length;
+
+                            // Получаем относительный путь
+                            String relativePath = root.relativize(path).toString();
+
+                            result.add(new FileInfo(relativePath, size));
+
                         } catch (IOException e) {
-                            // Игнорируем ошибки чтения отдельных файлов
+                            // Игнорируем ошибки чтения отдельного файла
                         }
                     });
-        } catch (IOException e) {
-            e.printStackTrace();
+
         }
 
-        // Сортировка: сначала по размеру, затем лексикографически по пути
-        results.sort(Comparator.comparingInt((FileData f) -> f.size)
-                .thenComparing(f -> f.relativePath));
+        // Сортируем по размеру, затем по пути
+        result.sort(Comparator.comparingInt((FileInfo f) -> f.size)
+                .thenComparing(f -> f.path));
 
-        // Вывод в консоль
-        for (FileData data : results) {
-            System.out.println(data.size + " " + data.relativePath);
+        // Выводим результат
+        for (FileInfo file : result) {
+            System.out.println(file.size + " " + file.path);
         }
     }
 
-    /**
-     * Удаляет строки package и import за O(n), а также символы с кодом < 33 по краям.
-     */
-    private static String processContent(String text) {
-        int len = text.length();
-        StringBuilder sb = new StringBuilder(len);
+    // Удаляет строки package и import за O(n)
+    private static String removePackageAndImports(String text) {
 
-        int lineStart = 0;
-        for (int i = 0; i <= len; i++) {
-            if (i == len || text.charAt(i) == '\n') {
-                // Находим первый непробельный символ в текущей строке
-                int firstNonSpace = lineStart;
-                while (firstNonSpace < i && text.charAt(firstNonSpace) <= ' ') {
-                    firstNonSpace++;
-                }
+        int n = text.length();
+        StringBuilder result = new StringBuilder(n);
 
-                // Проверяем, начинается ли строка с "package " или "import "
-                boolean isPackage = text.startsWith("package ", firstNonSpace) || text.startsWith("package\t", firstNonSpace);
-                boolean isImport = text.startsWith("import ", firstNonSpace) || text.startsWith("import\t", firstNonSpace);
+        int pos = 0;
 
-                // Если это не package и не import, сохраняем строку (вместе с символом переноса)
-                if (!isPackage && !isImport) {
-                    int lineEnd = (i < len) ? i + 1 : i;
-                    sb.append(text, lineStart, lineEnd);
-                }
+        while (pos < n) {
 
-                lineStart = i + 1;
+            int end = pos;
+
+            // Ищем конец строки
+            while (end < n
+                    && text.charAt(end) != '\n'
+                    && text.charAt(end) != '\r') {
+                end++;
             }
+
+            // Определяем начало следующей строки
+            int next = end;
+
+            if (next < n && text.charAt(next) == '\r') {
+                next++;
+            }
+
+            if (next < n && text.charAt(next) == '\n') {
+                next++;
+            }
+
+            // Пропускаем пробелы и табуляции в начале строки
+            int first = pos;
+
+            while (first < end && text.charAt(first) <= ' ') {
+                first++;
+            }
+
+            // Проверяем package и import
+            boolean isPackage = startsWithWord(text, first, end, "package");
+            boolean isImport = startsWithWord(text, first, end, "import");
+
+            // Сохраняем остальные строки
+            if (!isPackage && !isImport) {
+                result.append(text, pos, next);
+            }
+
+            pos = next;
         }
 
-        // Удаляем все символы с кодом < 33 в начале и конце итогового текста за O(n)
-        int start = 0;
-        int end = sb.length();
+        return result.toString();
+    }
 
-        while (start < end && sb.charAt(start) < 33) {
+    // Проверяет, начинается ли строка с заданного слова
+    private static boolean startsWithWord(
+            String text, int start, int end, String word) {
+
+        int wordLength = word.length();
+
+        if (start + wordLength > end) {
+            return false;
+        }
+
+        if (!text.startsWith(word, start)) {
+            return false;
+        }
+
+        return start + wordLength == end
+                || Character.isWhitespace(text.charAt(start + wordLength));
+    }
+
+    // Удаляет символы с кодом < 33 по краям текста
+    private static String trimText(String text) {
+
+        int start = 0;
+        int end = text.length();
+
+        while (start < end && text.charAt(start) < 33) {
             start++;
         }
-        while (end > start && sb.charAt(end - 1) < 33) {
+
+        while (end > start && text.charAt(end - 1) < 33) {
             end--;
         }
 
-        return sb.substring(start, end);
+        return text.substring(start, end);
     }
 }
-
