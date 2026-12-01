@@ -3,18 +3,19 @@ package by.it.group510902.vinnichuk.lesson12;
 import java.util.Collection;
 import java.util.Map;
 import java.util.Set;
-//бинарное дерево поискаБ слева меньше корня, справа больше
+//бинарное дерево поиска, слева меньше корня, справа больше
 //высоты левого и правого поддерева у любого узла отличаются не более чем на 1
 public class MyAvlMap implements Map<Integer, String>{
     private static class Node{
-        //новый узел- это лист
+        //новый узел - это лист
         int key;
         String value;
-        int height;
+        int height; //высота поддерева с корнем в этом узле
         Node left;
         Node right;
 
         Node(int key, String value){
+            //все изначально листья
             this.key=key;
             this.value=value;
             this.height=1;
@@ -40,6 +41,8 @@ public class MyAvlMap implements Map<Integer, String>{
         }
     }
     //правый поворот
+    //левый ребенок(x) становится узлом, а узел становится правым ребенком
+    //слева у него бывшее правое поддерево
     private Node rotateRight(Node y){
         Node x=y.left;
         Node T2=x.right;
@@ -52,6 +55,8 @@ public class MyAvlMap implements Map<Integer, String>{
         return x;
     }
     //левый поворот
+    //правый ребенок наверх, узел-левый ребенок
+    //левое поддерево становится правым
     private Node rotateLeft(Node x){
         Node y=x.right;
         Node T2=y.left;
@@ -110,6 +115,7 @@ public class MyAvlMap implements Map<Integer, String>{
         size=0;
     }
 
+    //переданный ключ integer, ищем узел(выводим либо его значение)
     @Override
     public String get(Object key){
         //только integer
@@ -118,13 +124,16 @@ public class MyAvlMap implements Map<Integer, String>{
         return node==null ? null : node.value;
     }
 
+    //либо да/нет для узла
     @Override
     public boolean containsKey(Object key){
         if (!(key instanceof Integer)) return false;
         return getNotNode((Integer) key) != null;
     }
 
+    //поиск узла
     private Node getNotNode(int key){
+        //идем с корня
         Node current=root;
         while(current != null){
             //равно: нашли
@@ -142,19 +151,21 @@ public class MyAvlMap implements Map<Integer, String>{
     }
 
     @Override
+    //если ключ новый, то null, если был, то перезаписываем и возвращаем старое значение
     public String put(Integer key, String value){
         if (key==null) throw new NullPointerException("Ключ не может быть null");
 
-        String[] oldvalue=new String[1];
+        String[] oldValue=new String[1];
         int prevSize=size;
-        root=put(root,key,value,oldvalue);
+        root=put(root,key,value,oldValue);
 
         if(size>prevSize){
             return null;
         }
-        return oldvalue[0];
+        return oldValue[0];
     }
 
+    //мы дошли до null, значит нет ключа-новый лист, size ++, возвращаем наверх
     private Node put(Node node, int key, String value, String[] oldValue){
         if(node==null){
             size++;
@@ -166,6 +177,7 @@ public class MyAvlMap implements Map<Integer, String>{
         } else if(key>node.key){
             node.right=put(node.right, key, value, oldValue);
         } else {
+            //совпало-старое записываем в массив, записываем новое, без балансировки
             oldValue[0]=node.value;
             node.value=value;
             return node;
@@ -175,6 +187,8 @@ public class MyAvlMap implements Map<Integer, String>{
     }
 
     @Override
+    //удаление элемента
+    //если размер дерева уменьшился, то возвращает удаленное значение
     public String remove(Object key){
         if (!(key instanceof Integer)) return null;
 
@@ -189,6 +203,7 @@ public class MyAvlMap implements Map<Integer, String>{
     }
 
     private Node remove(Node node, int key, String[] oldValue){
+        //ищем узел для удаления
         if (node==null) return null;
 
         if(key<node.key){
@@ -196,13 +211,18 @@ public class MyAvlMap implements Map<Integer, String>{
             } else if (key>node.key){
             node.right=remove(node.right, key, oldValue);
         } else {
-            //узел не найден
+            //узел найден-совпало
             oldValue[0]=node.value;
             size--;
 
+            //если ребенка нет, то просто null
+            //если есть, то он становится на его место
             if(node.left==null || node.right==null){
                 node=(node.left !=null)? node.left : node.right;
-            } else {
+            }
+            //два ребенка: находим самый маленький узел(один раз направо и до упора налево)
+            //ставим на место старого, увеличиваем размер(тк потом уменьшится), удаляем его из правого поддерева
+            else {
                 Node temp=minValueNode(node.right);
                 node.key=temp.key;
                 node.value=temp.value;
@@ -210,6 +230,7 @@ public class MyAvlMap implements Map<Integer, String>{
                 node.right=remove(node.right, temp.key, new String[1]);
             }
         }
+        //балансировка
         return balance(node);
     }
     //идем влево до упора, самый левый-минимум
@@ -235,6 +256,7 @@ public class MyAvlMap implements Map<Integer, String>{
         return sb.toString();
     }
 
+    //сначала левое поддерево, потом узел, потом правое
     private void inOrderTraversal(Node node, StringBuilder sb){
         if (node != null){
             inOrderTraversal(node.left, sb);

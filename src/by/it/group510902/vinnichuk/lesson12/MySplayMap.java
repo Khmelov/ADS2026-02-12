@@ -8,12 +8,15 @@ import java.util.NavigableSet;
 import java.util.NoSuchElementException;
 import java.util.Set;
 import java.util.SortedMap;
+//расширяющееся дерево поиска
+//ни высоты, ни цвета, но слева меньше, справа больше
+//при любом обращении к элементу он идет вверх в корень
 public class MySplayMap implements NavigableMap<Integer, String>{
 
     private static class Node{
         int key;
         String value;
-        Node left, right, parent;
+        Node left, right, parent; //добавляется родитель
 
         Node (int key, String value, Node parent){
             this.key=key;
@@ -28,6 +31,7 @@ public class MySplayMap implements NavigableMap<Integer, String>{
     public MySplayMap(){
     }
 
+    //узел x-влево вниз, а на его место правый сосед
     private void rotateLeft(Node x){
         Node y= x.right;
         if (y!=null){
@@ -42,6 +46,7 @@ public class MySplayMap implements NavigableMap<Integer, String>{
         }
     }
 
+    //узел x-вправо вниз, а на его место левый сосед
     private void rotateRight(Node x){
         Node y=x.left;
         if (y !=null){
@@ -58,27 +63,34 @@ public class MySplayMap implements NavigableMap<Integer, String>{
 
     private void splay(Node x){
         while (x.parent !=null){
-            Node p=x.parent;
-            Node g=p.parent;
+            Node p=x.parent; //родитель x
+            Node g=p.parent; //родитель родителя(дедушка)
+            //дед нет, родитель-корень
+            //поворот вокруг родителя-x корень
             if (g==null){
                 if (x==p.left) rotateRight(p);
                 else rotateLeft(p);
+                //оба левые или оба правые
+                //сначала поворачиваем дед, потом родитель в ту же сторону
             } else if (x==p.left && p==g.left){
                 rotateRight(g);
                 rotateRight(p);
             } else if (x==p.right && p==g.right){
                 rotateLeft(g);
                 rotateLeft(p);
+                //сначала родителя, потом деда в противоположную
             } else if (x==p.right && p==g.left){
                 rotateLeft(p);
                 rotateRight(g);
             } else {
-                rotateRight(g);
+                rotateRight(p);
                 rotateLeft(g);
             }
         }
     }
 
+    //ищем узел обычным спуском, если нашли - тянем вверх
+    //если не нашли, то тянем в корень последний посещенный и null
     private Node findNode(int key){
         Node p=root;
         Node last=null;
@@ -97,6 +109,9 @@ public class MySplayMap implements NavigableMap<Integer, String>{
         return null;
     }
 
+    //поиск следующего по возрастанию элемента
+    //либо в упор влево у правого поддерева
+    //либо поднимаемся наверх пока не будет шага "вправо-влево"
     private Node successor(Node t){
         if (t==null) return null;
         else if (t.right != null){
@@ -114,6 +129,7 @@ public class MySplayMap implements NavigableMap<Integer, String>{
         }
     }
 
+    //поиск предыдущего (меньшего) элемента
     private Node predecessor(Node t){
         if (t==null) return null;
         else if (t.left !=null){
@@ -174,6 +190,8 @@ public class MySplayMap implements NavigableMap<Integer, String>{
     }
 
     @Override
+    //вставка через findNode, если есть, то он сам становится в корень
+    //если нет, то добавляем и прогоняем через splay
     public String put(Integer key, String value){
         if (key==null) throw new NullPointerException();
         Node p=findNode(key);
@@ -215,6 +233,9 @@ public class MySplayMap implements NavigableMap<Integer, String>{
         return old;
     }
 
+    //удаление узла, если нет 1 поддерева-оставшееся становится корнем
+    //идем в левом поддереве до упора вправо, он становится корнем
+    //приклеиваем обратно правое поддерево
     private void deleteNode(Node p){
         splay(p);
         size--;
@@ -236,6 +257,7 @@ public class MySplayMap implements NavigableMap<Integer, String>{
         }
     }
 
+    //спускаются до упора к макс или мин, подтягивают корень и возвращают ключ
     @Override
     public Integer firstKey(){
         if (root==null) throw new NoSuchElementException();
@@ -254,6 +276,8 @@ public class MySplayMap implements NavigableMap<Integer, String>{
         return p.key;
     }
 
+    //наибольший ключ, кот строго меньше key
+    //если текущий меньше-запоминанем и идем вправо, иначе влево
     @Override
     public Integer lowerKey(Integer key){
         if (key==null) throw new NullPointerException();
@@ -274,6 +298,7 @@ public class MySplayMap implements NavigableMap<Integer, String>{
         return null;
     }
 
+    //меньше или равно
     @Override
     public Integer floorKey(Integer key){
         if (key==null) throw new NullPointerException();
@@ -294,6 +319,7 @@ public class MySplayMap implements NavigableMap<Integer, String>{
         return null;
     }
 
+    //наименьший ключ, который больше или равен key
     @Override
     public Integer ceilingKey(Integer key){
         if (key==null) throw new NullPointerException();
@@ -314,6 +340,7 @@ public class MySplayMap implements NavigableMap<Integer, String>{
         return null;
     }
 
+    //наименьший ключ, который строго больше key
     @Override
     public Integer higherKey(Integer key){
         if (key==null) throw new NullPointerException();
@@ -339,6 +366,8 @@ public class MySplayMap implements NavigableMap<Integer, String>{
         return headMap(toKey, false);
     }
 
+    //создается новое пустое дерево, находим самый левый и идем оп всем элементам
+    //записываются в дерево, если ключ меньше заданного
     @Override
     public NavigableMap<Integer, String> headMap(Integer toKey, boolean inclusive){
         if (toKey==null) throw new NullPointerException();
@@ -364,6 +393,7 @@ public class MySplayMap implements NavigableMap<Integer, String>{
     }
 
 
+    //собираются все элементы, которые больше заданного
     @Override
     public NavigableMap<Integer, String > tailMap(Integer fromKey, boolean inclusive){
         if (fromKey==null) throw new NullPointerException();

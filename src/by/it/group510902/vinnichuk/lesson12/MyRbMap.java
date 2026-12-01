@@ -6,6 +6,11 @@ import java.util.Map;
 import java.util.NoSuchElementException;
 import java.util.Set;
 import java.util.SortedMap;
+//каждый узел или красный или черный
+//корень всегда черный
+//все пустые ссылки-черные
+//у красного узла дети черные(нельзя 2 красных подряд)
+//справа и слева одинаковое количество черных
 
 public class MyRbMap implements SortedMap<Integer, String> {
 
@@ -32,6 +37,7 @@ public class MyRbMap implements SortedMap<Integer, String> {
     public MyRbMap() {
     }
 
+    //проверка на null, в colorOf если null, то черное
     private boolean colorOf(Node p) {
         return p == null ? BLACK : p.color;
     }
@@ -81,16 +87,19 @@ public class MyRbMap implements SortedMap<Integer, String> {
     }
 
     private void fixAfterInsertion(Node x) {
+        //пока текущий узел не корень и родитель красный, смотрим на брата родителя
         x.color = RED;
         while (x != null && x != root && x.parent.color == RED) {
             if (parentOf(x) == leftOf(parentOf(parentOf(x)))) {
                 Node y = rightOf(parentOf(parentOf(x)));
+                //дядя-красный, родитель и дядя-черные, дед-красный и с него проверяем выше
                 if (colorOf(y) == RED) {
                     setColor(parentOf(x), BLACK);
                     setColor(y, BLACK);
                     setColor(parentOf(parentOf(x)), RED);
                     x = parentOf(parentOf(x));
-                } else {
+                } //дядя-черный, если есть правый ребенок левого родителя(зигзаг), то rotateleft
+                else {
                     if (x == rightOf(parentOf(x))) {
                         x = parentOf(x);
                         rotateLeft(x);
@@ -99,7 +108,9 @@ public class MyRbMap implements SortedMap<Integer, String> {
                     setColor(parentOf(parentOf(x)), RED);
                     rotateRight(parentOf(parentOf(x)));
                 }
-            } else {
+            }
+            //затем родитель-черный, дед-красный и вокруг деда-rotateright
+            else {
                 Node y = leftOf(parentOf(parentOf(x)));
                 if (colorOf(y) == RED) {
                     setColor(parentOf(x), BLACK);
@@ -117,12 +128,15 @@ public class MyRbMap implements SortedMap<Integer, String> {
                 }
             }
         }
+        //корень-черный
         if (root != null) root.color = BLACK;
     }
 
+    //восстановление черного
     private void fixAfterDeletion(Node x) {
         while (x != root && colorOf(x) == BLACK) {
             if (x == leftOf(parentOf(x))) {
+                //брат sib красный: красим брата в чёрный, родителя в красный и делаем поворот
                 Node sib = rightOf(parentOf(x));
                 if (colorOf(sib) == RED) {
                     setColor(sib, BLACK);
@@ -130,6 +144,8 @@ public class MyRbMap implements SortedMap<Integer, String> {
                     rotateLeft(parentOf(x));
                     sib = rightOf(parentOf(x));
                 }
+                //брат sib чёрный и оба его ребёнка чёрные: красим брата в красный
+                //переходим на родителя (x = parentOf(x))
                 if (colorOf(leftOf(sib)) == BLACK && colorOf(rightOf(sib)) == BLACK) {
                     setColor(sib, RED);
                     x = parentOf(x);
@@ -146,7 +162,10 @@ public class MyRbMap implements SortedMap<Integer, String> {
                     rotateLeft(parentOf(x));
                     x = root;
                 }
-            } else {
+            }
+            //брат sib чёрный, его левый ребёнок красный, а правый чёрный
+            //перекрашиваем их и делаем малый поворот вокруг брата
+            else {
                 Node sib = leftOf(parentOf(x));
                 if (colorOf(sib) == RED) {
                     setColor(sib, BLACK);
@@ -157,7 +176,10 @@ public class MyRbMap implements SortedMap<Integer, String> {
                 if (colorOf(rightOf(sib)) == BLACK && colorOf(leftOf(sib)) == BLACK) {
                     setColor(sib, RED);
                     x = parentOf(x);
-                } else {
+                }
+                //брат sib чёрный, а его правый (внешний) ребёнок красный: перекрашиваем брата в цвет родителя, родителя и правого племянника в чёрный
+                //делаем поворот вокруг родителя
+                else {
                     if (colorOf(leftOf(sib)) == BLACK) {
                         setColor(rightOf(sib), BLACK);
                         setColor(sib, RED);
@@ -185,6 +207,7 @@ public class MyRbMap implements SortedMap<Integer, String> {
         return null;
     }
 
+    //поиск следующего и предыдущего по величине элемента
     private Node successor(Node t) {
         if (t == null) return null;
         else if (t.right != null) {
@@ -264,6 +287,7 @@ public class MyRbMap implements SortedMap<Integer, String> {
 
     @Override
     public String put(Integer key, String value) {
+        //если дерево пустое, то корень черный
         if (key == null) throw new NullPointerException();
         Node t = root;
         if (t == null) {
@@ -273,6 +297,7 @@ public class MyRbMap implements SortedMap<Integer, String> {
         }
         Node parent;
         int cmp;
+        //если есть, просто перезаписываем
         do {
             parent = t;
             cmp = key.compareTo(t.key);
@@ -285,9 +310,11 @@ public class MyRbMap implements SortedMap<Integer, String> {
             }
         } while (t != null);
 
+        //новый узел всегда красный
         Node e = new Node(key, value, RED, parent);
         if (cmp < 0) parent.left = e;
         else parent.right = e;
+        //но если родитель тоже оказался красным вызываем fix..
         fixAfterInsertion(e);
         size++;
         return null;
@@ -305,6 +332,8 @@ public class MyRbMap implements SortedMap<Integer, String> {
 
     private void deleteNode(Node p) {
         size--;
+        //2 ребенка, находим преемника(мин в правом поддереве)
+        //копируем его в p, удаляем узел s
         if (p.left != null && p.right != null) {
             Node s = successor(p);
             p.key = s.key;
@@ -312,6 +341,8 @@ public class MyRbMap implements SortedMap<Integer, String> {
             p = s;
         }
 
+        //1 ребенок, он становится на место родителя(p)
+        //если p был черный, то вызываем fix.
         Node replacement = (p.left != null ? p.left : p.right);
         if (replacement != null) {
             replacement.parent = p.parent;
@@ -323,7 +354,9 @@ public class MyRbMap implements SortedMap<Integer, String> {
             if (p.color == BLACK) fixAfterDeletion(replacement);
         } else if (p.parent == null) {
             root = null;
-        } else {
+        }
+        //у p нет детей, если был черный, то чиним баланс и потом отрезаем
+        else {
             if (p.color == BLACK) fixAfterDeletion(p);
             if (p.parent != null) {
                 if (p == p.parent.left) p.parent.left = null;
@@ -332,6 +365,7 @@ public class MyRbMap implements SortedMap<Integer, String> {
             }
         }
     }
+    //спуск до упора влево(мин) или вправо(макс)
     @Override
     public Integer firstKey() {
         if (root == null) throw new NoSuchElementException();
@@ -346,6 +380,7 @@ public class MyRbMap implements SortedMap<Integer, String> {
         while (p.right != null) p = p.right;
         return p.key;
     }
+    //обходят слева и переносят только если строго меньше toKey
     @Override
     public SortedMap<Integer, String> headMap(Integer toKey) {
         if (toKey == null) throw new NullPointerException();
@@ -362,6 +397,7 @@ public class MyRbMap implements SortedMap<Integer, String> {
         }
         return subMap;
     }
+    //обходят слева и переносят если больше или равны fromKey
     @Override
     public SortedMap<Integer, String> tailMap(Integer fromKey) {
         if (fromKey == null) throw new NullPointerException();
