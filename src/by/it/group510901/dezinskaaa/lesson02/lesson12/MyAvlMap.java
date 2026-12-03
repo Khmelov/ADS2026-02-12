@@ -2,9 +2,8 @@ package by.it.group510901.dezinskaaa.lesson02.lesson12;
 
 import java.util.*;
 //самобалансирующееся двоич дер поска
-
-//для каждого узла высоты его левого и правого
-//  поддерев отлич не более чем на 1.
+// у кажд узл ключ , лев < прав. поиск сверх вниз. в авл посл кажд
+//встав пров баланс кажд знач, дел поворот
 public class MyAvlMap implements Map<Integer, String> {
     private static class Node {
         Integer key;
@@ -54,7 +53,7 @@ public class MyAvlMap implements Map<Integer, String> {
         return y;
     }
 
-    private Node rebalance(Node node) { //
+    private Node rebalance(Node node) { //провер, не перекос ли узел, и если да выравн его поворот
         updateHeight(node);
         int b = balance(node);
         if (b > 1) {
@@ -68,7 +67,7 @@ public class MyAvlMap implements Map<Integer, String> {
         return node;
     }
 
-    private Node insert(Node node, Integer key, String value) {
+    private Node insert(Node node, Integer key, String value) {// встав узел, а на оббрат пут балансир повортам
         if (node == null) {
             size++;
             return new Node(key, value);
@@ -85,11 +84,11 @@ public class MyAvlMap implements Map<Integer, String> {
         return node;
     }
 
-    private Node delete(Node node, Integer key) {
-        if (node == null) return null;
+    private Node delete(Node node, Integer key) {// удал а потом балансир
+        if (node == null) return null; //ничего не удал т к не нашли
         int cmp = key.compareTo(node.key);
-        if (cmp < 0) node.left = delete(node.left, key);
-        else if (cmp > 0) node.right = delete(node.right, key);
+        if (cmp < 0) node.left = delete(node.left, key); // 1 реб  замен уз на единст реб
+        else if (cmp > 0) node.right = delete(node.right, key); // 2 реб то брем минин из прав поддер
         else {
             if (node.left == null || node.right == null) {
                 node = (node.left != null) ? node.left : node.right;
@@ -109,7 +108,7 @@ public class MyAvlMap implements Map<Integer, String> {
     @Override public void clear() { root = null; size = 0; }
 
     @Override
-    public String put(Integer key, String value) {
+    public String put(Integer key, String value) { //снач ищем ключ если есть обнов знач, если нет встав; возвращ старое знач
         Node found = find(key);
         String old = found == null ? null : found.value;
         if (found != null) found.value = value;
@@ -118,7 +117,7 @@ public class MyAvlMap implements Map<Integer, String> {
     }
 
     @Override
-    public String remove(Object key) {
+    public String remove(Object key) { //если есть знач, удал,  уменш сайз и возращ стар знач
         Node found = find((Integer) key);
         if (found == null) return null;
         String old = found.value;
@@ -127,7 +126,7 @@ public class MyAvlMap implements Map<Integer, String> {
         return old;
     }
 
-    @Override public String get(Object key) {
+    @Override public String get(Object key) { //обход дер и ищем так велью
         Node n = find((Integer) key);
         return n == null ? null : n.value;
     }
@@ -145,7 +144,7 @@ public class MyAvlMap implements Map<Integer, String> {
         return containsValue(n.left, v) || containsValue(n.right, v);
     }
 
-    private Node find(Integer key) {
+    private Node find(Integer key) { //сравн ключ и уход влев вправ пока не найдем
         Node n = root;
         while (n != null) {
             int c = key.compareTo(n.key);
@@ -164,14 +163,14 @@ public class MyAvlMap implements Map<Integer, String> {
     @Override public Set<Map.Entry<Integer, String>> entrySet() { return null; }
 
     @Override
-    public String toString() {
+    public String toString() { // обход апенд и убирает послед запят
         StringBuilder sb = new StringBuilder("{");
         append(root, sb);
         if (sb.length() > 1) sb.setLength(sb.length() - 2);
         return sb.append('}').toString();
     }
 
-    private void append(Node n, StringBuilder sb) {
+    private void append(Node n, StringBuilder sb) { // ключ по возраст
         if (n == null) return;
         append(n.left, sb);
         sb.append(n.key).append('=').append(n.value).append(", ");
