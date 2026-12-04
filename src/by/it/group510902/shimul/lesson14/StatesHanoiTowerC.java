@@ -35,7 +35,7 @@ public class StatesHanoiTowerC {
             return parent[x];
         }
 
-        // Объединение поддеревьев с эвристикой по размеру поддерева
+
         void union(int a, int b) {
             int rootA = find(a);
             int rootB = find(b);

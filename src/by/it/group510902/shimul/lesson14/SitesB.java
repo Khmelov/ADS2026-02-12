@@ -22,7 +22,7 @@ public class SitesB {
             return id;
         }
 
-        // Эвристика 1: сокращение (сжатие) пути
+
         public int find(int x) {
             int root = x;
             while (parent.get(root) != root) {
@@ -36,7 +36,7 @@ public class SitesB {
             return root;
         }
 
-        // Эвристика 2: объединение по размеру поддерева
+
         public void union(int a, int b) {
             int rootA = find(a);
             int rootB = find(b);
