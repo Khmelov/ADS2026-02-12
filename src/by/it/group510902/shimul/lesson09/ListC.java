@@ -7,7 +7,7 @@ import java.util.ListIterator;
 
 public class ListC<E> implements List<E> {
 
-    // Внутренний динамический массив и текущий размер списка
+
     @SuppressWarnings("unchecked")
     private E[] elements = (E[]) new Object[10];
     private int size = 0;
