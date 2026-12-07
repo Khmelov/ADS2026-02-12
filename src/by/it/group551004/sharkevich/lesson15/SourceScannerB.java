@@ -5,92 +5,94 @@ import java.io.IOException;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
-import java.util.*;
+import java.util.Comparator;
+import java.util.List;
+import java.util.Objects;
+import java.util.stream.Stream;
 
 public class SourceScannerB {
-    static class FileRecord {
-        final int size;
-        final String path;
 
-        FileRecord(int size, String path) {
-            this.size = size;
-            this.path = path;
-        }
-    }
+    private record FileRecord(int size, String path) {}
 
     public static void main(String[] args) {
-        String src = System.getProperty("user.dir") + File.separator + "src" + File.separator;
-        Path root = Path.of(src);
-        List<Path> javaFiles = new ArrayList<>();
-        try (var walk = Files.walk(root)) {
-            walk.filter(p -> p.toString().endsWith(".java")).forEach(javaFiles::add);
-        } catch (IOException e) {
+        String srcDir = System.getProperty("user.dir") + File.separator + "src" + File.separator;
+        Path root = Path.of(srcDir);
+
+        List<Path> javaFiles;
+        try (Stream<Path> walk = Files.walk(root)) {
+            javaFiles = walk
+                    .filter(p -> p.toString().endsWith(".java"))
+                    .toList();
+        } catch (IOException ex) {
             return;
         }
 
-        List<FileRecord> records = javaFiles.parallelStream().map(p -> {
-            try {
-                byte[] raw = Files.readAllBytes(p);
-                String content = new String(raw, StandardCharsets.UTF_8);
-                if (content.contains("@Test") || content.contains("org.junit.Test")) {
-                    return null;
-                }
+        List<FileRecord> records = javaFiles.parallelStream()
+                .map(path -> processFile(path, root))
+                .filter(Objects::nonNull)
+                .toList();
 
-                // 1. Remove package and all imports in O(n)
-                StringBuilder sb = new StringBuilder(content.length());
-                String[] rawLines = content.split("\r?\n");
-                for (String line : rawLines) {
-                    String trimmed = line.trim();
-                    if (trimmed.startsWith("package ") || trimmed.startsWith("import ")) {
-                        continue;
-                    }
-                    sb.append(line).append("\n");
-                }
+        records.stream()
+                .sorted(Comparator.comparingInt(FileRecord::size)
+                        .thenComparing(FileRecord::path))
+                .forEach(r -> System.out.println(r.size() + " " + r.path()));
+    }
 
-                // 2. Remove all comments in O(n)
-                String withoutComments = removeComments(sb.toString());
-
-                // 4. Remove empty lines
-                StringBuilder nonBlank = new StringBuilder(withoutComments.length());
-                String[] lines = withoutComments.split("\r?\n");
-                for (String line : lines) {
-                    if (!line.trim().isEmpty()) {
-                        nonBlank.append(line).append("\n");
-                    }
-                }
-                String text = nonBlank.toString();
-
-                // 3. Remove characters < 33 at beginning and end
-                int start = 0;
-                while (start < text.length() && text.charAt(start) < 33) {
-                    start++;
-                }
-                int end = text.length();
-                while (end > start && text.charAt(end - 1) < 33) {
-                    end--;
-                }
-                text = text.substring(start, end);
-
-                int size = text.getBytes(StandardCharsets.UTF_8).length;
-                String relPath = root.relativize(p).toString();
-                return new FileRecord(size, relPath);
-            } catch (Exception e) {
-                // Correctly handle MalformedInputException and I/O errors
+    private static FileRecord processFile(Path path, Path root) {
+        try {
+            String content = Files.readString(path, StandardCharsets.UTF_8);
+            if (content.contains("@Test") || content.contains("org.junit.Test")) {
                 return null;
             }
-        }).filter(Objects::nonNull).toList();
 
-        List<FileRecord> sorted = new ArrayList<>(records);
-        sorted.sort((a, b) -> {
-            if (a.size != b.size) {
-                return Integer.compare(a.size, b.size);
-            }
-            return a.path.compareTo(b.path);
-        });
+            String withoutDecls = stripPackageAndImports(content);
 
-        for (FileRecord rec : sorted) {
-            System.out.println(rec.size + " " + rec.path);
+            String withoutComments = removeComments(withoutDecls);
+
+            String withoutBlankLines = removeBlankLines(withoutComments);
+
+            String trimmed = trimLowChars(withoutBlankLines);
+
+            int size = trimmed.getBytes(StandardCharsets.UTF_8).length;
+            String relativePath = root.relativize(path).toString();
+            return new FileRecord(size, relativePath);
+        } catch (Exception e) {
+            return null;
         }
+    }
+
+    private static String stripPackageAndImports(String content) {
+        StringBuilder sb = new StringBuilder(content.length());
+        for (String line : content.split("\r?\n")) {
+            String trimmed = line.trim();
+            if (trimmed.startsWith("package ") || trimmed.startsWith("import ")) {
+                continue;
+            }
+            sb.append(line).append('\n');
+        }
+        return sb.toString();
+    }
+
+    private static String removeBlankLines(String text) {
+        StringBuilder sb = new StringBuilder(text.length());
+        for (String line : text.split("\r?\n")) {
+            if (!line.trim().isEmpty()) {
+                sb.append(line).append('\n');
+            }
+        }
+        return sb.toString();
+    }
+
+    private static String trimLowChars(String text) {
+        int begin = 0;
+        while (begin < text.length() && text.charAt(begin) < 33) {
+            begin++;
+        }
+        int finish = text.length();
+        while (finish > begin && text.charAt(finish - 1) < 33) {
+            finish--;
+        }
+        return text.substring(begin, finish);
     }
 
     private static String removeComments(String s) {
