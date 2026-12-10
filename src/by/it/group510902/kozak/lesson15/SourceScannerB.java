@@ -1,247 +1,147 @@
 package by.it.group510902.kozak.lesson15;
-
 import java.io.File;
 import java.io.IOException;
-import java.nio.ByteBuffer;
-import java.nio.charset.CharacterCodingException;
 import java.nio.charset.Charset;
-import java.nio.charset.CodingErrorAction;
+import java.nio.charset.MalformedInputException;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
-import java.nio.file.Paths;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.stream.Stream;
 
 public class SourceScannerB {
 
-    // Одна запись результата: относительный путь и размер текста в байтах
-    static class Item {
+    // информация об одном файле
+    private static class FileInfo {
         String path;
         int size;
 
-        Item(String path, int size) {
+        FileInfo(String path, int size) {
             this.path = path;
             this.size = size;
         }
     }
 
-    public static void main(String[] args) throws IOException {
+    public static void main(String[] args) {
         String src = System.getProperty("user.dir")
                 + File.separator + "src" + File.separator;
-        Path srcPath = Paths.get(src);
+        Path root = Path.of(src);
+        List<FileInfo> result = new ArrayList<>();
 
-        List<Item> items = new ArrayList<>();
+        // обходим каталог src вместе с подкаталогами
+        try (Stream<Path> stream = Files.walk(root)) {
+            List<Path> paths = stream.toList();
 
-        // Обходим src и все подкаталоги (только чтение)
-        List<Path> files = new ArrayList<>();
-        try (Stream<Path> stream = Files.walk(srcPath)) {
-            stream.filter(p -> p.toString().endsWith(".java"))
-                    .filter(Files::isRegularFile)
-                    .forEach(files::add);
-        }
+            for (Path path : paths) {
+                if (!Files.isRegularFile(path) || !path.toString().endsWith(".java")) {
+                    continue;
+                }
 
-        for (Path file : files) {
-            String text = readText(file);
+                try {
+                    Charset charset = StandardCharsets.UTF_8;
+                    String text;
+                    try {
+                        text = Files.readString(path, charset);
+                    } catch (MalformedInputException e) {
+                        // файл не в UTF-8: читаем в однобайтовой кодировке,
+                        // она принимает любые байты и не меняет их количество
+                        charset = StandardCharsets.ISO_8859_1;
+                        text = Files.readString(path, charset);
+                    }
 
-            // Тесты пропускаем
-            if (text.contains("@Test") || text.contains("org.junit.Test")) {
-                continue;
+                    // тесты пропускаем
+                    if (text.contains("@Test") || text.contains("org.junit.Test")) {
+                        continue;
+                    }
+
+                    // сначала комментарии, чтобы не задеть import внутри них
+                    text = removeComments(text);
+                    text = removeExtraLines(text);
+                    // trim() убирает в начале и конце все символы с кодом < 33
+                    text = text.trim();
+
+                    int size = text.getBytes(charset).length;
+                    result.add(new FileInfo(root.relativize(path).toString(), size));
+                } catch (IOException e) {
+                    System.out.println("Не удалось прочитать файл: " + path);
+                }
             }
-
-            // Порядок шагов такой же, как в задании
-            text = removePackageAndImports(text);
-            text = removeComments(text);
-            text = trimLowChars(text);
-            text = removeEmptyLines(text);
-
-            int size = text.getBytes(StandardCharsets.UTF_8).length;
-            String relative = srcPath.relativize(file).toString();
-            items.add(new Item(relative, size));
+        } catch (IOException e) {
+            System.out.println("Не удалось открыть каталог: " + src);
         }
 
-        // Сортировка: сначала по размеру, при равенстве - по пути
-        items.sort((a, b) -> {
+        // сортируем по размеру, при равном размере - по пути
+        result.sort((a, b) -> {
             if (a.size != b.size) {
                 return Integer.compare(a.size, b.size);
             }
             return a.path.compareTo(b.path);
         });
 
-        for (Item item : items) {
-            System.out.println(item.size + " " + item.path);
+        for (FileInfo info : result) {
+            System.out.println(info.size + " " + info.path);
         }
     }
 
-    // Читает файл и корректно обрабатывает MalformedInputException.
-    // Пробуем несколько кодировок по очереди. В режиме REPORT декодер
-    // не заменяет плохие байты, а выбрасывает исключение, и тогда мы
-    // просто пробуем следующую кодировку.
-    static String readText(Path file) throws IOException {
-        byte[] bytes = Files.readAllBytes(file);
-
-        Charset[] charsets = {
-                StandardCharsets.UTF_8,
-                Charset.forName("windows-1251"),
-                StandardCharsets.ISO_8859_1   // эта кодировка принимает любые байты
-        };
-
-        for (Charset cs : charsets) {
-            try {
-                return cs.newDecoder()
-                        .onMalformedInput(CodingErrorAction.REPORT)
-                        .onUnmappableCharacter(CodingErrorAction.REPORT)
-                        .decode(ByteBuffer.wrap(bytes))
-                        .toString();
-            } catch (CharacterCodingException e) {
-                // MalformedInputException - наследник этого исключения,
-                // эта кодировка не подошла, идём дальше
-            }
-        }
-
-        // Сюда программа не должна дойти, но компилятор требует return
-        return new String(bytes, StandardCharsets.ISO_8859_1);
-    }
-
-    // Удаляет строки package и import за один проход по тексту: O(n)
-    static String removePackageAndImports(String text) {
-        StringBuilder result = new StringBuilder();
-        int start = 0;
-        int n = text.length();
-
-        while (start < n) {
-            int end = text.indexOf('\n', start);
-            if (end == -1) {
-                end = n - 1; // последняя строка без \n
-            }
-            // строка от start до end включительно (вместе с переводом строки)
-            String line = text.substring(start, end + 1);
-
-            if (!isPackageOrImport(line)) {
-                result.append(line);
-            }
-            start = end + 1;
-        }
-        return result.toString();
-    }
-
-    static boolean isPackageOrImport(String line) {
-        int i = 0;
-        while (i < line.length() && line.charAt(i) < 33) {
-            i++;
-        }
-        return startsWithWord(line, i, "package") || startsWithWord(line, i, "import");
-    }
-
-    static boolean startsWithWord(String line, int pos, String word) {
-        if (!line.startsWith(word, pos)) {
-            return false;
-        }
-        int next = pos + word.length();
-        return next < line.length() && line.charAt(next) < 33;
-    }
-
-    // Удаляет комментарии за один проход: O(n).
-    // Нужно не удалить "//" внутри строк, например "http://site.ru",
-    // поэтому строки и символы мы копируем целиком, не заглядывая внутрь.
-    static String removeComments(String text) {
-        StringBuilder result = new StringBuilder();
+    // один проход по тексту, поэтому сложность O(n)
+    private static String removeComments(String text) {
+        StringBuilder sb = new StringBuilder();
         int n = text.length();
         int i = 0;
 
         while (i < n) {
             char c = text.charAt(i);
 
-            if (text.startsWith("\"\"\"", i)) {
-                // текстовый блок """ ... """ копируем целиком
-                int j = i + 3;
-                while (j < n && !text.startsWith("\"\"\"", j)) {
-                    if (text.charAt(j) == '\\') {
-                        j++; // пропускаем экранированный символ
-                    }
-                    j++;
-                }
-                j = Math.min(n, j + 3);
-                result.append(text, i, j);
-                i = j;
-
-            } else if (c == '"' || c == '\'') {
-                // строка "..." или символ '...' копируем целиком
-                int j = i + 1;
-                while (j < n && text.charAt(j) != c && text.charAt(j) != '\n') {
-                    if (text.charAt(j) == '\\') {
-                        j++; // пропускаем экранированный символ, например \" или \'
-                    }
-                    j++;
-                }
-                j = Math.min(n, j + 1); // захватываем закрывающую кавычку
-                result.append(text, i, j);
-                i = j;
-
-            } else if (c == '/' && i + 1 < n && text.charAt(i + 1) == '/') {
-                // однострочный комментарий: пропускаем всё до конца строки,
-                // а сам символ \n оставляем
-                i += 2;
+            if (text.startsWith("//", i)) {
+                // пропускаем всё до конца строки
                 while (i < n && text.charAt(i) != '\n') {
                     i++;
                 }
-
-            } else if (c == '/' && i + 1 < n && text.charAt(i + 1) == '*') {
-                // многострочный комментарий: пропускаем до */
-                i += 2;
-                while (i < n && !(text.charAt(i) == '*' && i + 1 < n && text.charAt(i + 1) == '/')) {
+            } else if (text.startsWith("/*", i)) {
+                // пропускаем всё до закрывающих символов
+                int end = text.indexOf("*/", i + 2);
+                i = (end == -1) ? n : end + 2;
+            } else if (c == '"' || c == '\'') {
+                // строки и символы копируем целиком: // внутри них не комментарий
+                sb.append(c);
+                i++;
+                while (i < n && text.charAt(i) != c) {
+                    if (text.charAt(i) == '\\' && i + 1 < n) {
+                        sb.append(text.charAt(i));
+                        i++;
+                    }
+                    sb.append(text.charAt(i));
                     i++;
                 }
-                i += 2; // пропускаем сам */
-
+                if (i < n) {
+                    sb.append(c);
+                    i++;
+                }
             } else {
-                result.append(c);
+                sb.append(c);
                 i++;
             }
         }
-        return result.toString();
+
+        return sb.toString();
     }
 
-    // Удаляет все символы с кодом < 33 в начале и в конце текста
-    static String trimLowChars(String text) {
-        int from = 0;
-        int to = text.length();
+    // убираем package, импорты и пустые строки за один проход
+    private static String removeExtraLines(String text) {
+        StringBuilder sb = new StringBuilder();
 
-        while (from < to && text.charAt(from) < 33) {
-            from++;
-        }
-        while (to > from && text.charAt(to - 1) < 33) {
-            to--;
-        }
-        return text.substring(from, to);
-    }
-
-    // Удаляет пустые строки (в них нет ни одного символа с кодом >= 33)
-    static String removeEmptyLines(String text) {
-        StringBuilder result = new StringBuilder();
-        int start = 0;
-        int n = text.length();
-
-        while (start < n) {
-            int end = text.indexOf('\n', start);
-            if (end == -1) {
-                end = n - 1;
+        for (String line : text.split("\n")) {
+            String trimmed = line.trim();
+            if (trimmed.isEmpty()
+                    || trimmed.startsWith("package ")
+                    || trimmed.startsWith("import ")) {
+                continue;
             }
-
-            boolean empty = true;
-            for (int i = start; i <= end; i++) {
-                if (text.charAt(i) >= 33) {
-                    empty = false;
-                    break;
-                }
-            }
-
-            if (!empty) {
-                result.append(text, start, end + 1);
-            }
-            start = end + 1;
+            sb.append(line).append("\n");
         }
-        return result.toString();
+
+        return sb.toString();
     }
 }
+

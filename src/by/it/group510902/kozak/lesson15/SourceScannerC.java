@@ -1,351 +1,247 @@
 package by.it.group510902.kozak.lesson15;
-
 import java.io.File;
 import java.io.IOException;
-import java.nio.ByteBuffer;
-import java.nio.charset.CharacterCodingException;
-import java.nio.charset.Charset;
-import java.nio.charset.CodingErrorAction;
+import java.nio.charset.MalformedInputException;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
-import java.nio.file.Paths;
 import java.util.ArrayList;
+import java.util.Comparator;
 import java.util.List;
 import java.util.stream.Stream;
 
 public class SourceScannerC {
 
-    // Тексты считаем копиями, если правок меньше 10
-    static final int LIMIT = 10;
+    // копии - это тексты, где правок меньше 10, то есть не больше 9
+    private static final int MAX = 9;
 
-    // Массивы для расстояния Левенштейна. Создаём один раз и переиспользуем,
-    // чтобы не создавать новые массивы для каждой пары файлов
-    static int[] prev = new int[0];
-    static int[] cur = new int[0];
-
-    // Один файл: путь, обработанный текст и список его копий
-    static class Item {
+    // информация об одном файле
+    private static class FileInfo {
         String path;
         String text;
-        List<Item> copies = new ArrayList<>();
+        List<String> copies = new ArrayList<>();
 
-        Item(String path, String text) {
+        FileInfo(String path, String text) {
             this.path = path;
             this.text = text;
         }
     }
 
-    public static void main(String[] args) throws IOException {
+    public static void main(String[] args) {
         String src = System.getProperty("user.dir")
                 + File.separator + "src" + File.separator;
-        Path srcPath = Paths.get(src);
+        List<FileInfo> files = readFiles(Path.of(src));
 
-        // Находим все .java файлы (только чтение)
-        List<Path> files = new ArrayList<>();
-        try (Stream<Path> stream = Files.walk(srcPath)) {
-            stream.filter(p -> p.toString().endsWith(".java"))
-                    .filter(Files::isRegularFile)
-                    .forEach(files::add);
-        }
+        findCopies(files);
 
-        List<Item> items = new ArrayList<>();
-        for (Path file : files) {
-            String text = readText(file);
-
-            // Тесты пропускаем
-            if (text.contains("@Test") || text.contains("org.junit.Test")) {
+        // выводим файлы с копиями по алфавиту
+        files.sort(Comparator.comparing(f -> f.path));
+        for (FileInfo file : files) {
+            if (file.copies.isEmpty()) {
                 continue;
             }
+            System.out.println(file.path);
+            file.copies.sort(Comparator.naturalOrder());
+            for (String copy : file.copies) {
+                System.out.println("    " + copy);
+            }
+        }
+    }
 
-            text = removePackageAndImports(text);
-            text = removeComments(text);
-            text = collapseSpaces(text);
-            text = text.trim();
+    private static List<FileInfo> readFiles(Path root) {
+        List<FileInfo> files = new ArrayList<>();
 
-            String relative = srcPath.relativize(file).toString();
-            items.add(new Item(relative, text));
+        try (Stream<Path> stream = Files.walk(root)) {
+            List<Path> paths = stream.toList();
+
+            for (Path path : paths) {
+                if (!Files.isRegularFile(path) || !path.toString().endsWith(".java")) {
+                    continue;
+                }
+
+                try {
+                    String text;
+                    try {
+                        text = Files.readString(path, StandardCharsets.UTF_8);
+                    } catch (MalformedInputException e) {
+                        // файл не в UTF-8: эта кодировка принимает любые байты
+                        text = Files.readString(path, StandardCharsets.ISO_8859_1);
+                    }
+
+                    // тесты пропускаем
+                    if (text.contains("@Test") || text.contains("org.junit.Test")) {
+                        continue;
+                    }
+
+                    text = removeComments(text);
+                    text = removePackageAndImports(text);
+                    text = collapseSpaces(text).trim();
+
+                    files.add(new FileInfo(root.relativize(path).toString(), text));
+                } catch (IOException e) {
+                    System.out.println("Не удалось прочитать файл: " + path);
+                }
+            }
+        } catch (IOException e) {
+            System.out.println("Не удалось открыть каталог: " + root);
         }
 
-        // Оптимизация 1: сортируем по длине текста.
-        // Одна правка меняет длину не больше чем на 1, значит, если длины
-        // отличаются на 10 и больше, то это точно не копии
-        List<Item> byLength = new ArrayList<>(items);
-        byLength.sort((a, b) -> Integer.compare(a.text.length(), b.text.length()));
+        return files;
+    }
 
-        for (int i = 0; i < byLength.size(); i++) {
-            Item a = byLength.get(i);
-            for (int j = i + 1; j < byLength.size(); j++) {
-                Item b = byLength.get(j);
-                if (b.text.length() - a.text.length() >= LIMIT) {
-                    break; // дальше тексты только длиннее, можно не смотреть
+    private static void findCopies(List<FileInfo> files) {
+        // сортируем по длине, чтобы не сравнивать слишком разные тексты
+        files.sort(Comparator.comparingInt(f -> f.text.length()));
+
+        for (int i = 0; i < files.size(); i++) {
+            FileInfo a = files.get(i);
+
+            for (int j = i + 1; j < files.size(); j++) {
+                FileInfo b = files.get(j);
+
+                // дальше тексты только длиннее, копий там уже не будет
+                if (b.text.length() - a.text.length() > MAX) {
+                    break;
                 }
-                // Оптимизация 2: каждую пару проверяем один раз,
-                // а результат записываем сразу обоим файлам
+
                 if (isCopy(a.text, b.text)) {
-                    a.copies.add(b);
-                    b.copies.add(a);
+                    a.copies.add(b.path);
+                    b.copies.add(a.path);
                 }
             }
         }
-
-        // Вывод: файлы по пути, копии тоже по пути
-        items.sort((a, b) -> a.path.compareTo(b.path));
-        StringBuilder out = new StringBuilder();
-        for (Item item : items) {
-            if (item.copies.isEmpty()) {
-                continue;
-            }
-            item.copies.sort((a, b) -> a.path.compareTo(b.path));
-            out.append(item.path).append('\n');
-            for (Item copy : item.copies) {
-                out.append(copy.path).append('\n');
-            }
-            out.append('\n'); // пустая строка между группами
-        }
-        System.out.print(out);
     }
 
-    // Читает файл и корректно обрабатывает MalformedInputException:
-    // пробуем кодировки по очереди, плохие байты не заменяем, а ловим ошибку
-    static String readText(Path file) throws IOException {
-        byte[] bytes = Files.readAllBytes(file);
-
-        Charset[] charsets = {
-                StandardCharsets.UTF_8,
-                Charset.forName("windows-1251"),
-                StandardCharsets.ISO_8859_1   // принимает любые байты
-        };
-
-        for (Charset cs : charsets) {
-            try {
-                return cs.newDecoder()
-                        .onMalformedInput(CodingErrorAction.REPORT)
-                        .onUnmappableCharacter(CodingErrorAction.REPORT)
-                        .decode(ByteBuffer.wrap(bytes))
-                        .toString();
-            } catch (CharacterCodingException e) {
-                // MalformedInputException - наследник этого исключения,
-                // кодировка не подошла, пробуем следующую
-            }
-        }
-        return new String(bytes, StandardCharsets.ISO_8859_1);
-    }
-
-    // Удаляет строки package и import за один проход
-    static String removePackageAndImports(String text) {
-        StringBuilder result = new StringBuilder();
+    // расстояние Левенштейна, но считаем только полосу шириной MAX
+    // возле диагонали: O(n * MAX) вместо O(n * m). a не длиннее b
+    private static boolean isCopy(String a, String b) {
+        // одинаковое начало и конец на расстояние не влияют
         int start = 0;
-        int n = text.length();
+        int endA = a.length();
+        int endB = b.length();
+        while (start < endA && a.charAt(start) == b.charAt(start)) {
+            start++;
+        }
+        while (endA > start && endB > start && a.charAt(endA - 1) == b.charAt(endB - 1)) {
+            endA--;
+            endB--;
+        }
 
-        while (start < n) {
-            int end = text.indexOf('\n', start);
-            if (end == -1) {
-                end = n - 1;
+        int n = endA - start;
+        int m = endB - start;
+        int tooBig = MAX + 1;
+
+        // храним только две строки таблицы
+        int[] prev = new int[m + 1];
+        int[] cur = new int[m + 1];
+        for (int j = 0; j <= m; j++) {
+            prev[j] = Math.min(j, tooBig);
+        }
+
+        for (int i = 1; i <= n; i++) {
+            int from = Math.max(1, i - MAX);
+            int to = Math.min(m, i + MAX);
+
+            cur[from - 1] = (from == 1) ? Math.min(i, tooBig) : tooBig;
+            int best = cur[from - 1];
+
+            for (int j = from; j <= to; j++) {
+                int cost = a.charAt(start + i - 1) == b.charAt(start + j - 1) ? 0 : 1;
+                int value = Math.min(prev[j - 1] + cost,
+                        Math.min(prev[j], cur[j - 1]) + 1);
+                cur[j] = Math.min(value, tooBig);
+                best = Math.min(best, cur[j]);
             }
-            String line = text.substring(start, end + 1);
-            if (!isPackageOrImport(line)) {
-                result.append(line);
+
+            if (to < m) {
+                cur[to + 1] = tooBig;
             }
-            start = end + 1;
+            // во всей строке уже больше MAX - дальше можно не считать
+            if (best > MAX) {
+                return false;
+            }
+
+            int[] temp = prev;
+            prev = cur;
+            cur = temp;
         }
-        return result.toString();
+
+        return prev[m] <= MAX;
     }
 
-    static boolean isPackageOrImport(String line) {
-        int i = 0;
-        while (i < line.length() && line.charAt(i) < 33) {
-            i++;
-        }
-        return startsWithWord(line, i, "package") || startsWithWord(line, i, "import");
-    }
-
-    static boolean startsWithWord(String line, int pos, String word) {
-        if (!line.startsWith(word, pos)) {
-            return false;
-        }
-        int next = pos + word.length();
-        return next < line.length() && line.charAt(next) < 33;
-    }
-
-    // Удаляет комментарии за один проход: O(n).
-    // Строки, символы и текстовые блоки копируем целиком,
-    // чтобы "//" внутри строки не считался комментарием
-    static String removeComments(String text) {
-        StringBuilder result = new StringBuilder();
+    // один проход по тексту, поэтому сложность O(n)
+    private static String removeComments(String text) {
+        StringBuilder sb = new StringBuilder();
         int n = text.length();
         int i = 0;
 
         while (i < n) {
             char c = text.charAt(i);
 
-            if (text.startsWith("\"\"\"", i)) {
-                // текстовый блок """ ... """
-                int j = i + 3;
-                while (j < n && !text.startsWith("\"\"\"", j)) {
-                    if (text.charAt(j) == '\\') {
-                        j++;
-                    }
-                    j++;
-                }
-                j = Math.min(n, j + 3);
-                result.append(text, i, j);
-                i = j;
-
-            } else if (c == '"' || c == '\'') {
-                // строка или символ
-                int j = i + 1;
-                while (j < n && text.charAt(j) != c && text.charAt(j) != '\n') {
-                    if (text.charAt(j) == '\\') {
-                        j++;
-                    }
-                    j++;
-                }
-                j = Math.min(n, j + 1);
-                result.append(text, i, j);
-                i = j;
-
-            } else if (c == '/' && i + 1 < n && text.charAt(i + 1) == '/') {
-                // однострочный комментарий: до конца строки
-                i += 2;
+            if (text.startsWith("//", i)) {
                 while (i < n && text.charAt(i) != '\n') {
                     i++;
                 }
-
-            } else if (c == '/' && i + 1 < n && text.charAt(i + 1) == '*') {
-                // многострочный комментарий: до */
-                i += 2;
-                while (i < n && !(text.charAt(i) == '*' && i + 1 < n && text.charAt(i + 1) == '/')) {
+            } else if (text.startsWith("/*", i)) {
+                int end = text.indexOf("*/", i + 2);
+                i = (end == -1) ? n : end + 2;
+            } else if (c == '"' || c == '\'') {
+                // строки и символы копируем целиком
+                sb.append(c);
+                i++;
+                while (i < n && text.charAt(i) != c) {
+                    if (text.charAt(i) == '\\' && i + 1 < n) {
+                        sb.append(text.charAt(i));
+                        i++;
+                    }
+                    sb.append(text.charAt(i));
                     i++;
                 }
-                i += 2;
-
+                if (i < n) {
+                    sb.append(c);
+                    i++;
+                }
             } else {
-                result.append(c);
+                sb.append(c);
                 i++;
             }
         }
-        return result.toString();
+
+        return sb.toString();
     }
 
-    // Заменяет каждую последовательность символов с кодом < 33 на один пробел
-    static String collapseSpaces(String text) {
-        StringBuilder result = new StringBuilder();
-        boolean inSpaces = false;
+    private static String removePackageAndImports(String text) {
+        StringBuilder sb = new StringBuilder();
+
+        for (String line : text.split("\n")) {
+            String trimmed = line.trim();
+            if (trimmed.startsWith("package ") || trimmed.startsWith("import ")) {
+                continue;
+            }
+            sb.append(line).append("\n");
+        }
+
+        return sb.toString();
+    }
+
+    // каждую группу символов с кодом < 33 заменяем одним пробелом
+    private static String collapseSpaces(String text) {
+        StringBuilder sb = new StringBuilder();
+        boolean wasSpace = false;
 
         for (int i = 0; i < text.length(); i++) {
             char c = text.charAt(i);
             if (c < 33) {
-                if (!inSpaces) {
-                    result.append(' ');
-                    inSpaces = true;
+                if (!wasSpace) {
+                    sb.append(' ');
                 }
+                wasSpace = true;
             } else {
-                result.append(c);
-                inSpaces = false;
+                sb.append(c);
+                wasSpace = false;
             }
         }
-        return result.toString();
-    }
 
-    // Проверяет, что расстояние Левенштейна между a и b меньше LIMIT.
-    // Полное расстояние не считаем - нам нужно знать только "меньше 10 или нет"
-    static boolean isCopy(String a, String b) {
-        int k = LIMIT - 1; // максимально допустимое число правок
-        int la = a.length();
-        int lb = b.length();
-
-        if (Math.abs(la - lb) > k) {
-            return false;
-        }
-
-        // Оптимизация 3: отрезаем общее начало и общий конец.
-        // Для похожих файлов от текста остаётся совсем маленький кусок
-        int start = 0;
-        while (start < la && start < lb && a.charAt(start) == b.charAt(start)) {
-            start++;
-        }
-        int endA = la;
-        int endB = lb;
-        while (endA > start && endB > start && a.charAt(endA - 1) == b.charAt(endB - 1)) {
-            endA--;
-            endB--;
-        }
-
-        int n = endA - start; // длина оставшегося куска a
-        int m = endB - start; // длина оставшегося куска b
-
-        if (n == 0 || m == 0) {
-            return n + m <= k; // осталась только вставка или удаление
-        }
-
-        if (prev.length < m + 1) {
-            prev = new int[m + 1];
-            cur = new int[m + 1];
-        }
-
-        // Оптимизация 4: считаем не всю таблицу, а только полосу шириной
-        // 2*k+1 около диагонали: клетки дальше k от диагонали
-        // всё равно дадут расстояние больше k. Это O(n*k) вместо O(n*m).
-        // Значения, которые >= LIMIT, заменяем на LIMIT (это "слишком далеко")
-        int tooFar = LIMIT;
-
-        // нулевая строка таблицы: расстояние от пустой строки
-        int init = Math.min(m, k + 1);
-        for (int j = 0; j <= init; j++) {
-            prev[j] = Math.min(j, tooFar);
-        }
-
-        for (int i = 1; i <= n; i++) {
-            int from = Math.max(1, i - k);
-            int to = Math.min(m, i + k);
-
-            // клетка слева от полосы
-            if (from == 1) {
-                cur[0] = Math.min(i, tooFar);
-            } else {
-                cur[from - 1] = tooFar;
-            }
-
-            char ca = a.charAt(start + i - 1);
-            int rowMin = tooFar;
-
-            for (int j = from; j <= to; j++) {
-                int cost = (ca == b.charAt(start + j - 1)) ? 0 : 1;
-                int v = prev[j - 1] + cost;      // замена
-                int del = prev[j] + 1;           // удаление
-                int ins = cur[j - 1] + 1;        // вставка
-                if (del < v) {
-                    v = del;
-                }
-                if (ins < v) {
-                    v = ins;
-                }
-                if (v > tooFar) {
-                    v = tooFar;
-                }
-                cur[j] = v;
-                if (v < rowMin) {
-                    rowMin = v;
-                }
-            }
-
-            // Оптимизация 5: если во всей строке уже >= 10 правок,
-            // то и в конце будет не меньше, можно остановиться
-            if (rowMin >= tooFar) {
-                return false;
-            }
-
-            // клетка справа от полосы, её прочитает следующая строка
-            if (to < m) {
-                cur[to + 1] = tooFar;
-            }
-
-            int[] tmp = prev;
-            prev = cur;
-            cur = tmp;
-        }
-
-        return prev[m] < LIMIT;
+        return sb.toString();
     }
 }
