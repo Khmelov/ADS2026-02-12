@@ -12,7 +12,7 @@ public class ListB<E> implements List<E> {
     private E[] elements = (E[]) new Object[10];
     private int size = 0;
 
-    // Вспомогательный метод для увеличения вместимости массива при необходимости
+
     private void ensureCapacity(int minCapacity) {
         if (minCapacity > elements.length) {
             int newCapacity = elements.length * 3 / 2 + 1;
