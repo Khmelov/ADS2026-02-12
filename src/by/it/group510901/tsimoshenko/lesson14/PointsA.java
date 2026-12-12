@@ -4,24 +4,7 @@ import java.util.*;
 
 public class PointsA {
 
-    static int[] parent, size;
-
-    static int find(int x) {
-        while (parent[x] != x) {
-            parent[x] = parent[parent[x]]; // сжатие путей
-            x = parent[x];
-        }
-        return x;
-    }
-
-    static void union(int a, int b) {
-        a = find(a);
-        b = find(b);
-        if (a == b) return;
-        if (size[a] < size[b]) { int t = a; a = b; b = t; }
-        parent[b] = a;
-        size[a] += size[b];
-    }
+    static int[] size, parent;
 
     public static void main(String[] args) {
         Scanner sc = new Scanner(System.in);
@@ -48,12 +31,25 @@ public class PointsA {
                 double dx = p[i][0] - p[j][0];
                 double dy = p[i][1] - p[j][1];
                 double dz = p[i][2] - p[j][2];
-                if (dx * dx + dy * dy + dz * dz < d2) { // [0, D) - строго меньше
+                if (dx * dx + dy * dy + dz * dz < d2) {
                     union(i, j);
                 }
             }
         }
 
+        System.out.println(formatClusters(n));
+    }
+
+    static void union(int a, int b) {
+        a = find(a);
+        b = find(b);
+        if (a == b) return;
+        if (size[a] < size[b]) { int t = a; a = b; b = t; }
+        parent[b] = a;
+        size[a] += size[b];
+    }
+
+    private static String formatClusters(int n) {
         List<Integer> sizes = new ArrayList<>();
         for (int i = 0; i < n; i++) {
             if (find(i) == i) sizes.add(size[i]);
@@ -65,6 +61,14 @@ public class PointsA {
             if (i > 0) sb.append(' ');
             sb.append(sizes.get(i));
         }
-        System.out.println(sb);
+        return sb.toString();
+    }
+
+    static int find(int x) {
+        while (parent[x] != x) {
+            parent[x] = parent[parent[x]];
+            x = parent[x];
+        }
+        return x;
     }
 }

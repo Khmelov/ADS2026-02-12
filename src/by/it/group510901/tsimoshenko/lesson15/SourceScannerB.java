@@ -17,14 +17,31 @@ import java.util.stream.Stream;
 
 public class SourceScannerB {
 
-    private static class Item {
-        final String path;
-        final int size;
-
-        Item(String path, int size) {
-            this.path = path;
-            this.size = size;
+    private static String removePackageAndImportsAndEmptyLines(String text) throws IOException {
+        StringBuilder sb = new StringBuilder();
+        try (BufferedReader reader = new BufferedReader(new StringReader(text))) {
+            String line;
+            while ((line = reader.readLine()) != null) {
+                String t = line.trim();
+                if (t.isEmpty() || t.startsWith("package ") || t.startsWith("import ")) {
+                    continue;
+                }
+                sb.append(line).append('\n');
+            }
         }
+        return sb.toString();
+    }
+
+    private static String trimLowChars(String text) {
+        int start = 0;
+        int end = text.length();
+        while (start < end && text.charAt(start) < 33) {
+            start++;
+        }
+        while (end > start && text.charAt(end - 1) < 33) {
+            end--;
+        }
+        return text.substring(start, end);
     }
 
     public static void main(String[] args) throws IOException {
@@ -44,7 +61,6 @@ public class SourceScannerB {
         for (Path file : files) {
             String text = readText(file);
 
-            // Тесты пропускаем
             if (text.contains("@Test") || text.contains("org.junit.Test")) {
                 continue;
             }
@@ -57,7 +73,6 @@ public class SourceScannerB {
             items.add(new Item(root.relativize(file).toString(), size));
         }
 
-        // Сначала по размеру, при равенстве - по пути
         items.sort((a, b) -> {
             if (a.size != b.size) {
                 return Integer.compare(a.size, b.size);
@@ -111,7 +126,6 @@ public class SourceScannerB {
                     i++;
                 }
             } else if (s.startsWith("/*", i)) {
-                // многострочный комментарий: заменяем пробелом
                 int end = s.indexOf("*/", i + 2);
                 i = (end < 0) ? n : end + 2;
                 sb.append(' ');
@@ -123,30 +137,13 @@ public class SourceScannerB {
         return sb.toString();
     }
 
-    private static String removePackageAndImportsAndEmptyLines(String text) throws IOException {
-        StringBuilder sb = new StringBuilder();
-        try (BufferedReader reader = new BufferedReader(new StringReader(text))) {
-            String line;
-            while ((line = reader.readLine()) != null) {
-                String t = line.trim();
-                if (t.isEmpty() || t.startsWith("package ") || t.startsWith("import ")) {
-                    continue;
-                }
-                sb.append(line).append('\n');
-            }
-        }
-        return sb.toString();
-    }
+    private static class Item {
+        final String path;
+        final int size;
 
-    private static String trimLowChars(String text) {
-        int start = 0;
-        int end = text.length();
-        while (start < end && text.charAt(start) < 33) {
-            start++;
+        Item(String path, int size) {
+            this.path = path;
+            this.size = size;
         }
-        while (end > start && text.charAt(end - 1) < 33) {
-            end--;
-        }
-        return text.substring(start, end);
     }
 }

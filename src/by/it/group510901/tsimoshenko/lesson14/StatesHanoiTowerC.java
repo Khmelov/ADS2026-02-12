@@ -4,30 +4,10 @@ import java.util.Scanner;
 
 public class StatesHanoiTowerC {
 
-    static int[] parent, size;
-    static int[] h = new int[3];
-    static int[] firstOfHeight;
     static int step = 0;
-
-    static int find(int x) {
-        int root = x;
-        while (parent[root] != root) root = parent[root];
-        while (parent[x] != root) {  // сокращение пути
-            int next = parent[x];
-            parent[x] = root;
-            x = next;
-        }
-        return root;
-    }
-
-    static void union(int a, int b) {
-        a = find(a);
-        b = find(b);
-        if (a == b) return;
-        if (size[a] < size[b]) { int t = a; a = b; b = t; } // по размеру
-        parent[b] = a;
-        size[a] += size[b];
-    }
+    static int[] firstOfHeight;
+    static int[] h = new int[3];
+    static int[] size, parent;
 
     static void hanoi(int n, int from, int to, int via) {
         if (n == 0) return;
@@ -81,5 +61,25 @@ public class StatesHanoiTowerC {
             sb.append(sizes[i]);
         }
         System.out.println(sb);
+    }
+
+    static void union(int a, int b) {
+        a = find(a);
+        b = find(b);
+        if (a == b) return;
+        if (size[a] < size[b]) { int t = a; a = b; b = t; }
+        parent[b] = a;
+        size[a] += size[b];
+    }
+
+    static int find(int x) {
+        int root = x;
+        while (parent[root] != root) root = parent[root];
+        while (parent[x] != root) {
+            int next = parent[x];
+            parent[x] = root;
+            x = next;
+        }
+        return root;
     }
 }

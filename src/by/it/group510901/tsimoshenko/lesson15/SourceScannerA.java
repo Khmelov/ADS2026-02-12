@@ -15,15 +15,21 @@ import java.util.stream.Stream;
 
 public class SourceScannerA {
 
-    // Запись о файле: относительный путь и размер обработанного текста
-    private static class Item {
-        final String path;
-        final int size;
-
-        Item(String path, int size) {
-            this.path = path;
-            this.size = size;
+    private static String trimLowChars(String text) {
+        int start = 0;
+        int end = text.length();
+        while (start < end && text.charAt(start) < 33) {
+            start++;
         }
+        while (end > start && text.charAt(end - 1) < 33) {
+            end--;
+        }
+        return text.substring(start, end);
+    }
+
+    private static String readText(Path file) throws IOException {
+        byte[] bytes = Files.readAllBytes(file);
+        return new String(bytes, StandardCharsets.UTF_8);
     }
 
     public static void main(String[] args) throws IOException {
@@ -43,7 +49,6 @@ public class SourceScannerA {
         for (Path file : files) {
             String text = readText(file);
 
-            // Тесты пропускаем
             if (text.contains("@Test") || text.contains("org.junit.Test")) {
                 continue;
             }
@@ -55,7 +60,6 @@ public class SourceScannerA {
             items.add(new Item(root.relativize(file).toString(), size));
         }
 
-        // Сначала по размеру, при равенстве - по пути
         items.sort((a, b) -> {
             if (a.size != b.size) {
                 return Integer.compare(a.size, b.size);
@@ -68,14 +72,6 @@ public class SourceScannerA {
         }
     }
 
-    // Чтение без MalformedInputException:
-    // конструктор String заменяет некорректные байты символом замены, а не бросает исключение
-    private static String readText(Path file) throws IOException {
-        byte[] bytes = Files.readAllBytes(file);
-        return new String(bytes, StandardCharsets.UTF_8);
-    }
-
-    // Один проход по строкам - O(n)
     private static String removePackageAndImports(String text) throws IOException {
         StringBuilder sb = new StringBuilder();
         try (BufferedReader reader = new BufferedReader(new StringReader(text))) {
@@ -91,16 +87,13 @@ public class SourceScannerA {
         return sb.toString();
     }
 
-    // Удаление символов с кодом < 33 в начале и в конце
-    private static String trimLowChars(String text) {
-        int start = 0;
-        int end = text.length();
-        while (start < end && text.charAt(start) < 33) {
-            start++;
+    private static class Item {
+        final String path;
+        final int size;
+
+        Item(String path, int size) {
+            this.path = path;
+            this.size = size;
         }
-        while (end > start && text.charAt(end - 1) < 33) {
-            end--;
-        }
-        return text.substring(start, end);
     }
 }

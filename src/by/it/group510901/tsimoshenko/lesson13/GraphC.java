@@ -4,13 +4,20 @@ import java.util.*;
 
 public class GraphC {
 
-    static Map<String, TreeSet<String>> adj = new TreeMap<>();
     static Map<String, TreeSet<String>> radj = new TreeMap<>();
+    static Map<String, TreeSet<String>> adj = new TreeMap<>();
 
-    public static void main(String[] args) {
-        Scanner sc = new Scanner(System.in);
-        String line = sc.hasNextLine() ? sc.nextLine().trim() : "";
+    static void dfs2(String v, Map<String, Integer> compOf, TreeSet<String> comp, int id) {
+        compOf.put(v, id);
+        comp.add(v);
+        for (String u : radj.get(v)) {
+            if (!compOf.containsKey(u)) dfs2(u, compOf, comp, id);
+        }
+    }
 
+    private static void parseGraph(String line) {
+        adj.clear();
+        radj.clear();
         for (String part : line.split(",")) {
             part = part.trim();
             if (part.isEmpty()) continue;
@@ -22,6 +29,12 @@ public class GraphC {
             radj.computeIfAbsent(to, k -> new TreeSet<>()).add(from);
             radj.computeIfAbsent(from, k -> new TreeSet<>());
         }
+    }
+
+    public static void main(String[] args) {
+        Scanner sc = new Scanner(System.in);
+        String line = sc.hasNextLine() ? sc.nextLine().trim() : "";
+        parseGraph(line);
 
         Set<String> visited = new HashSet<>();
         List<String> order = new ArrayList<>();
@@ -75,13 +88,5 @@ public class GraphC {
             if (!visited.contains(u)) dfs1(u, visited, order);
         }
         order.add(v);
-    }
-
-    static void dfs2(String v, Map<String, Integer> compOf, TreeSet<String> comp, int id) {
-        compOf.put(v, id);
-        comp.add(v);
-        for (String u : radj.get(v)) {
-            if (!compOf.containsKey(u)) dfs2(u, compOf, comp, id);
-        }
     }
 }

@@ -6,26 +6,53 @@ import java.util.Set;
 
 public class MyAvlMap implements Map<Integer, String> {
 
-    private static class Node {
-        int key;
-        String value;
-        int height = 1;
-        Node left;
-        Node right;
-
-        Node(int key, String value) {
-            this.key = key;
-            this.value = value;
-        }
-    }
-
     private Node root;
     private int size;
 
     private String oldValue;
     private String removedValue;
 
-    // ===================== Обязательные методы =====================
+    private Node balance(Node node) {
+        updateHeight(node);
+        int bf = balanceFactor(node);
+
+        if (bf > 1) {
+            if (balanceFactor(node.left) < 0) {
+                node.left = rotateLeft(node.left);
+            }
+            return rotateRight(node);
+        }
+        if (bf < -1) {
+            if (balanceFactor(node.right) > 0) {
+                node.right = rotateRight(node.right);
+            }
+            return rotateLeft(node);
+        }
+        return node;
+    }
+
+    @Override
+    public String get(Object key) {
+        Node node = find(key);
+        if (node == null) {
+            return null;
+        }
+        return node.value;
+    }
+
+    @Override
+    public Set<Integer> keySet() {
+        throw new UnsupportedOperationException();
+    }
+
+    private Node rotateLeft(Node x) {
+        Node y = x.right;
+        x.right = y.left;
+        y.left = x;
+        updateHeight(x);
+        updateHeight(y);
+        return y;
+    }
 
     @Override
     public String put(Integer key, String value) {
@@ -34,31 +61,21 @@ public class MyAvlMap implements Map<Integer, String> {
         return oldValue;
     }
 
-    @Override
-    public String remove(Object key) {
-        if (!(key instanceof Integer)) {
-            return null;
+    private void inOrder(Node node, StringBuilder sb) {
+        if (node == null) {
+            return;
         }
-        removedValue = null;
-        root = removeNode(root, (Integer) key);
-        return removedValue;
+        inOrder(node.left, sb);
+        if (sb.length() > 1) {
+            sb.append(", ");
+        }
+        sb.append(node.key).append("=").append(node.value);
+        inOrder(node.right, sb);
     }
 
-    private Node putNode(Node node, int key, String value) {
-        if (node == null) {
-            size++;
-            return new Node(key, value);
-        }
-        if (key < node.key) {
-            node.left = putNode(node.left, key, value);
-        } else if (key > node.key) {
-            node.right = putNode(node.right, key, value);
-        } else {
-            oldValue = node.value;
-            node.value = value;
-            return node;
-        }
-        return balance(node);
+    @Override
+    public boolean isEmpty() {
+        return size == 0;
     }
 
     private Node removeNode(Node node, int key) {
@@ -90,33 +107,15 @@ public class MyAvlMap implements Map<Integer, String> {
     }
 
     @Override
-    public String get(Object key) {
-        Node node = find(key);
+    public boolean containsValue(Object value) {
+        throw new UnsupportedOperationException();
+    }
+
+    private int height(Node node) {
         if (node == null) {
-            return null;
+            return 0;
         }
-        return node.value;
-    }
-
-    @Override
-    public boolean containsKey(Object key) {
-        return find(key) != null;
-    }
-
-    @Override
-    public int size() {
-        return size;
-    }
-
-    @Override
-    public void clear() {
-        root = null;
-        size = 0;
-    }
-
-    @Override
-    public boolean isEmpty() {
-        return size == 0;
+        return node.height;
     }
 
     @Override
@@ -128,6 +127,70 @@ public class MyAvlMap implements Map<Integer, String> {
         return sb.toString();
     }
 
+    @Override
+    public void clear() {
+        root = null;
+        size = 0;
+    }
+
+    private Node rotateRight(Node y) {
+        Node x = y.left;
+        y.left = x.right;
+        x.right = y;
+        updateHeight(y);
+        updateHeight(x);
+        return x;
+    }
+
+    @Override
+    public Collection<String> values() {
+        throw new UnsupportedOperationException();
+    }
+
+    @Override
+    public boolean containsKey(Object key) {
+        return find(key) != null;
+    }
+
+    private Node putNode(Node node, int key, String value) {
+        if (node == null) {
+            size++;
+            return new Node(key, value);
+        }
+        if (key < node.key) {
+            node.left = putNode(node.left, key, value);
+        } else if (key > node.key) {
+            node.right = putNode(node.right, key, value);
+        } else {
+            oldValue = node.value;
+            node.value = value;
+            return node;
+        }
+        return balance(node);
+    }
+
+    private int balanceFactor(Node node) {
+        return height(node.left) - height(node.right);
+    }
+
+    @Override
+    public Set<Map.Entry<Integer, String>> entrySet() {
+        throw new UnsupportedOperationException();
+    }
+
+    @Override
+    public String remove(Object key) {
+        if (!(key instanceof Integer)) {
+            return null;
+        }
+        removedValue = null;
+        root = removeNode(root, (Integer) key);
+        return removedValue;
+    }
+
+    private void updateHeight(Node node) {
+        node.height = Math.max(height(node.left), height(node.right)) + 1;
+    }
 
     private Node find(Object key) {
         if (!(key instanceof Integer)) {
@@ -147,16 +210,14 @@ public class MyAvlMap implements Map<Integer, String> {
         return null;
     }
 
-    private void inOrder(Node node, StringBuilder sb) {
-        if (node == null) {
-            return;
-        }
-        inOrder(node.left, sb);
-        if (sb.length() > 1) {
-            sb.append(", ");
-        }
-        sb.append(node.key).append("=").append(node.value);
-        inOrder(node.right, sb);
+    @Override
+    public int size() {
+        return size;
+    }
+
+    @Override
+    public void putAll(Map<? extends Integer, ? extends String> m) {
+        throw new UnsupportedOperationException();
     }
 
     private Node removeMin(Node node) {
@@ -167,83 +228,16 @@ public class MyAvlMap implements Map<Integer, String> {
         return balance(node);
     }
 
+    private static class Node {
+        int key;
+        String value;
+        int height = 1;
+        Node left;
+        Node right;
 
-    private int height(Node node) {
-        if (node == null) {
-            return 0;
+        Node(int key, String value) {
+            this.key = key;
+            this.value = value;
         }
-        return node.height;
     }
-
-    private void updateHeight(Node node) {
-        node.height = Math.max(height(node.left), height(node.right)) + 1;
-    }
-
-    private int balanceFactor(Node node) {
-        return height(node.left) - height(node.right);
-    }
-
-    private Node rotateRight(Node y) {
-        Node x = y.left;
-        y.left = x.right;
-        x.right = y;
-        updateHeight(y);
-        updateHeight(x);
-        return x;
-    }
-
-    private Node rotateLeft(Node x) {
-        Node y = x.right;
-        x.right = y.left;
-        y.left = x;
-        updateHeight(x);
-        updateHeight(y);
-        return y;
-    }
-
-    private Node balance(Node node) {
-        updateHeight(node);
-        int bf = balanceFactor(node);
-
-        if (bf > 1) {                              // левое поддерево выше
-            if (balanceFactor(node.left) < 0) {
-                node.left = rotateLeft(node.left); // левый-правый случай
-            }
-            return rotateRight(node);
-        }
-        if (bf < -1) {                             // правое поддерево выше
-            if (balanceFactor(node.right) > 0) {
-                node.right = rotateRight(node.right); // правый-левый случай
-            }
-            return rotateLeft(node);
-        }
-        return node;
-    }
-
-
-    @Override
-    public boolean containsValue(Object value) {
-        throw new UnsupportedOperationException();
-    }
-
-    @Override
-    public void putAll(Map<? extends Integer, ? extends String> m) {
-        throw new UnsupportedOperationException();
-    }
-
-    @Override
-    public Set<Integer> keySet() {
-        throw new UnsupportedOperationException();
-    }
-
-    @Override
-    public Collection<String> values() {
-        throw new UnsupportedOperationException();
-    }
-
-    @Override
-    public Set<Map.Entry<Integer, String>> entrySet() {
-        throw new UnsupportedOperationException();
-    }
-
 }

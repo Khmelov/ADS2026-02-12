@@ -8,27 +8,45 @@ public class MyTreeSet<E> implements java.util.Set<E> {
     private int size;
     private final java.util.Comparator<? super E> comparator;
 
-    public MyTreeSet() {
-        this(null);
-    }
-
     public MyTreeSet(java.util.Comparator<? super E> comparator) {
         this.comparator = comparator;
         this.elements = new Object[DEFAULT_CAPACITY];
     }
 
-    // ---------- вспомогательные методы ----------
-
-    @SuppressWarnings("unchecked")
-    private int compare(Object a, Object b) {
-        if (comparator != null) {
-            return comparator.compare((E) a, (E) b);
-        }
-        return ((Comparable<Object>) a).compareTo(b);
+    public MyTreeSet() {
+        this(null);
     }
 
-    // Бинарный поиск. Возвращает индекс элемента, если он найден,
-    // иначе -(точка вставки) - 1
+    @Override
+    public boolean remove(Object o) {
+        if (o == null && comparator == null) {
+            return false;
+        }
+        int idx = indexOf(o);
+        if (idx < 0) {
+            return false;
+        }
+        removeAt(idx);
+        return true;
+    }
+
+    @Override
+    public Object[] toArray() {
+        Object[] result = new Object[size];
+        for (int i = 0; i < size; i++) {
+            result[i] = elements[i];
+        }
+        return result;
+    }
+
+    @Override
+    public boolean contains(Object o) {
+        if (o == null && comparator == null) {
+            return false;
+        }
+        return indexOf(o) >= 0;
+    }
+
     private int indexOf(Object o) {
         int lo = 0;
         int hi = size - 1;
@@ -46,41 +64,27 @@ public class MyTreeSet<E> implements java.util.Set<E> {
         return -(lo + 1);
     }
 
-    private void ensureCapacity() {
-        if (size == elements.length) {
-            Object[] bigger = new Object[elements.length * 2];
-            for (int i = 0; i < size; i++) {
-                bigger[i] = elements[i];
-            }
-            elements = bigger;
+    @Override
+    public boolean addAll(java.util.Collection<? extends E> c) {
+        boolean changed = false;
+        for (E e : c) {
+            if (add(e)) changed = true;
         }
+        return changed;
     }
-
-    private void removeAt(int index) {
-        for (int i = index; i < size - 1; i++) {
-            elements[i] = elements[i + 1];
-        }
-        elements[--size] = null; // чтобы не держать ссылку
-    }
-
-    // ---------- обязательные методы ----------
 
     @Override
-    public int size() {
-        return size;
+    public int hashCode() {
+        int h = 0;
+        for (int i = 0; i < size; i++) {
+            h += (elements[i] == null) ? 0 : elements[i].hashCode();
+        }
+        return h;
     }
 
     @Override
     public boolean isEmpty() {
         return size == 0;
-    }
-
-    @Override
-    public void clear() {
-        for (int i = 0; i < size; i++) {
-            elements[i] = null;
-        }
-        size = 0;
     }
 
     @Override
@@ -90,7 +94,7 @@ public class MyTreeSet<E> implements java.util.Set<E> {
         }
         int idx = indexOf(e);
         if (idx >= 0) {
-            return false; // уже есть
+            return false;
         }
         int pos = -idx - 1;
         ensureCapacity();
@@ -102,61 +106,14 @@ public class MyTreeSet<E> implements java.util.Set<E> {
         return true;
     }
 
-    @Override
-    public boolean remove(Object o) {
-        if (o == null && comparator == null) {
-            return false;
+    private void ensureCapacity() {
+        if (size == elements.length) {
+            Object[] bigger = new Object[elements.length * 2];
+            for (int i = 0; i < size; i++) {
+                bigger[i] = elements[i];
+            }
+            elements = bigger;
         }
-        int idx = indexOf(o);
-        if (idx < 0) {
-            return false;
-        }
-        removeAt(idx);
-        return true;
-    }
-
-    @Override
-    public boolean contains(Object o) {
-        if (o == null && comparator == null) {
-            return false;
-        }
-        return indexOf(o) >= 0;
-    }
-
-    @Override
-    public String toString() {
-        StringBuilder sb = new StringBuilder("[");
-        for (int i = 0; i < size; i++) {
-            if (i > 0) sb.append(", ");
-            sb.append(elements[i]);
-        }
-        return sb.append(']').toString();
-    }
-
-    @Override
-    public boolean containsAll(java.util.Collection<?> c) {
-        for (Object o : c) {
-            if (!contains(o)) return false;
-        }
-        return true;
-    }
-
-    @Override
-    public boolean addAll(java.util.Collection<? extends E> c) {
-        boolean changed = false;
-        for (E e : c) {
-            if (add(e)) changed = true;
-        }
-        return changed;
-    }
-
-    @Override
-    public boolean removeAll(java.util.Collection<?> c) {
-        boolean changed = false;
-        for (Object o : c) {
-            if (remove(o)) changed = true;
-        }
-        return changed;
     }
 
     @Override
@@ -175,28 +132,60 @@ public class MyTreeSet<E> implements java.util.Set<E> {
         return changed;
     }
 
-    // ---------- остальные методы интерфейса Set ----------
+    @Override
+    public String toString() {
+        StringBuilder sb = new StringBuilder("[");
+        for (int i = 0; i < size; i++) {
+            if (i > 0) sb.append(", ");
+            sb.append(elements[i]);
+        }
+        return sb.append(']').toString();
+    }
+
+    @SuppressWarnings("unchecked")
+    private int compare(Object a, Object b) {
+        if (comparator != null) {
+            return comparator.compare((E) a, (E) b);
+        }
+        return ((Comparable<Object>) a).compareTo(b);
+    }
+
+    @Override
+    public void clear() {
+        for (int i = 0; i < size; i++) {
+            elements[i] = null;
+        }
+        size = 0;
+    }
+
+    @Override
+    public boolean equals(Object o) {
+        if (o == this) return true;
+        if (!(o instanceof java.util.Set)) return false;
+        java.util.Set<?> other = (java.util.Set<?>) o;
+        return other.size() == size && containsAll(other);
+    }
+
+    private void removeAt(int index) {
+        for (int i = index; i < size - 1; i++) {
+            elements[i] = elements[i + 1];
+        }
+        elements[--size] = null;
+    }
+
+    @Override
+    public boolean containsAll(java.util.Collection<?> c) {
+        for (Object o : c) {
+            if (!contains(o)) return false;
+        }
+        return true;
+    }
 
     @Override
     public java.util.Iterator<E> iterator() {
         return new java.util.Iterator<E>() {
             private int cursor = 0;
             private int lastIndex = -1;
-
-            @Override
-            public boolean hasNext() {
-                return cursor < size;
-            }
-
-            @Override
-
-            public E next() {
-                if (cursor >= size) {
-                    throw new java.util.NoSuchElementException();
-                }
-                lastIndex = cursor++;
-                return (E) elements[lastIndex];
-            }
 
             @Override
             public void remove() {
@@ -207,16 +196,35 @@ public class MyTreeSet<E> implements java.util.Set<E> {
                 cursor = lastIndex;
                 lastIndex = -1;
             }
+
+            @Override
+            public E next() {
+                if (cursor >= size) {
+                    throw new java.util.NoSuchElementException();
+                }
+                lastIndex = cursor++;
+                return (E) elements[lastIndex];
+            }
+
+            @Override
+            public boolean hasNext() {
+                return cursor < size;
+            }
         };
     }
 
     @Override
-    public Object[] toArray() {
-        Object[] result = new Object[size];
-        for (int i = 0; i < size; i++) {
-            result[i] = elements[i];
+    public int size() {
+        return size;
+    }
+
+    @Override
+    public boolean removeAll(java.util.Collection<?> c) {
+        boolean changed = false;
+        for (Object o : c) {
+            if (remove(o)) changed = true;
         }
-        return result;
+        return changed;
     }
 
     @Override
@@ -231,22 +239,5 @@ public class MyTreeSet<E> implements java.util.Set<E> {
             a[size] = null;
         }
         return a;
-    }
-
-    @Override
-    public boolean equals(Object o) {
-        if (o == this) return true;
-        if (!(o instanceof java.util.Set)) return false;
-        java.util.Set<?> other = (java.util.Set<?>) o;
-        return other.size() == size && containsAll(other);
-    }
-
-    @Override
-    public int hashCode() {
-        int h = 0;
-        for (int i = 0; i < size; i++) {
-            h += (elements[i] == null) ? 0 : elements[i].hashCode();
-        }
-        return h;
     }
 }

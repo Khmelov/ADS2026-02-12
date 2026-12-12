@@ -25,13 +25,77 @@ public class SourceScannerC {
 
     private static final int LIMIT = 9;
 
-    private static class Item {
-        final String path;
-        final String text;
+    private static int distance(String a, String b) {
+        int n = a.length();
+        int m = b.length();
+        int inf = LIMIT + 1;
+        if (Math.abs(n - m) > LIMIT) {
+            return inf;
+        }
 
-        Item(String path, String text) {
-            this.path = path;
-            this.text = text;
+        int[] prev = new int[m + 2];
+        int[] cur = new int[m + 2];
+        Arrays.fill(prev, inf);
+        Arrays.fill(cur, inf);
+        for (int j = 0; j <= Math.min(m, LIMIT); j++) {
+            prev[j] = j;
+        }
+
+        for (int i = 1; i <= n; i++) {
+            int from = Math.max(1, i - LIMIT);
+            int to = Math.min(m, i + LIMIT);
+            cur[from - 1] = (from == 1) ? i : inf;
+            int min = cur[from - 1];
+
+            for (int j = from; j <= to; j++) {
+                int cost = (a.charAt(i - 1) == b.charAt(j - 1)) ? 0 : 1;
+                int v = prev[j - 1] + cost;
+                v = Math.min(v, prev[j] + 1);
+                v = Math.min(v, cur[j - 1] + 1);
+                cur[j] = Math.min(v, inf);
+                min = Math.min(min, cur[j]);
+            }
+            if (min > LIMIT) {
+                return inf;
+            }
+            int[] tmp = prev;
+            prev = cur;
+            cur = tmp;
+        }
+        return Math.min(prev[m], inf);
+    }
+
+    private static String collapseSpaces(String text) {
+        StringBuilder sb = new StringBuilder();
+        boolean space = false;
+        for (int i = 0; i < text.length(); i++) {
+            char c = text.charAt(i);
+            if (c < 33) {
+                space = true;
+            } else {
+                if (space) {
+                    sb.append(' ');
+                    space = false;
+                }
+                sb.append(c);
+            }
+        }
+        if (space) {
+            sb.append(' ');
+        }
+        return sb.toString().trim();
+    }
+
+    private static String readText(Path file) throws IOException {
+        byte[] bytes = Files.readAllBytes(file);
+        try {
+            return StandardCharsets.UTF_8.newDecoder()
+                    .onMalformedInput(CodingErrorAction.REPORT)
+                    .onUnmappableCharacter(CodingErrorAction.REPORT)
+                    .decode(ByteBuffer.wrap(bytes))
+                    .toString();
+        } catch (CharacterCodingException e) {
+            return new String(bytes, Charset.forName("windows-1251"));
         }
     }
 
@@ -90,17 +154,19 @@ public class SourceScannerC {
         }
     }
 
-    private static String readText(Path file) throws IOException {
-        byte[] bytes = Files.readAllBytes(file);
-        try {
-            return StandardCharsets.UTF_8.newDecoder()
-                    .onMalformedInput(CodingErrorAction.REPORT)
-                    .onUnmappableCharacter(CodingErrorAction.REPORT)
-                    .decode(ByteBuffer.wrap(bytes))
-                    .toString();
-        } catch (CharacterCodingException e) {
-            return new String(bytes, Charset.forName("windows-1251"));
+    private static String removePackageAndImports(String text) throws IOException {
+        StringBuilder sb = new StringBuilder();
+        try (BufferedReader reader = new BufferedReader(new StringReader(text))) {
+            String line;
+            while ((line = reader.readLine()) != null) {
+                String t = line.trim();
+                if (t.startsWith("package ") || t.startsWith("import ")) {
+                    continue;
+                }
+                sb.append(line).append('\n');
+            }
         }
+        return sb.toString();
     }
 
     private static String removeComments(String s) {
@@ -147,79 +213,13 @@ public class SourceScannerC {
         return sb.toString();
     }
 
-    private static String removePackageAndImports(String text) throws IOException {
-        StringBuilder sb = new StringBuilder();
-        try (BufferedReader reader = new BufferedReader(new StringReader(text))) {
-            String line;
-            while ((line = reader.readLine()) != null) {
-                String t = line.trim();
-                if (t.startsWith("package ") || t.startsWith("import ")) {
-                    continue;
-                }
-                sb.append(line).append('\n');
-            }
-        }
-        return sb.toString();
-    }
+    private static class Item {
+        final String path;
+        final String text;
 
-    private static String collapseSpaces(String text) {
-        StringBuilder sb = new StringBuilder();
-        boolean space = false;
-        for (int i = 0; i < text.length(); i++) {
-            char c = text.charAt(i);
-            if (c < 33) {
-                space = true;
-            } else {
-                if (space) {
-                    sb.append(' ');
-                    space = false;
-                }
-                sb.append(c);
-            }
+        Item(String path, String text) {
+            this.path = path;
+            this.text = text;
         }
-        if (space) {
-            sb.append(' ');
-        }
-        return sb.toString().trim();
-    }
-
-    private static int distance(String a, String b) {
-        int n = a.length();
-        int m = b.length();
-        int inf = LIMIT + 1;
-        if (Math.abs(n - m) > LIMIT) {
-            return inf;
-        }
-
-        int[] prev = new int[m + 2];
-        int[] cur = new int[m + 2];
-        Arrays.fill(prev, inf);
-        Arrays.fill(cur, inf);
-        for (int j = 0; j <= Math.min(m, LIMIT); j++) {
-            prev[j] = j;
-        }
-
-        for (int i = 1; i <= n; i++) {
-            int from = Math.max(1, i - LIMIT);
-            int to = Math.min(m, i + LIMIT);
-            cur[from - 1] = (from == 1) ? i : inf;
-            int min = cur[from - 1];
-
-            for (int j = from; j <= to; j++) {
-                int cost = (a.charAt(i - 1) == b.charAt(j - 1)) ? 0 : 1;
-                int v = prev[j - 1] + cost;
-                v = Math.min(v, prev[j] + 1);
-                v = Math.min(v, cur[j - 1] + 1);
-                cur[j] = Math.min(v, inf);
-                min = Math.min(min, cur[j]);
-            }
-            if (min > LIMIT) {
-                return inf;
-            }
-            int[] tmp = prev;
-            prev = cur;
-            cur = tmp;
-        }
-        return Math.min(prev[m], inf);
     }
 }

@@ -4,34 +4,10 @@ import java.util.*;
 
 public class SitesB {
 
-    static int[] parent = new int[16];
-    static int[] size = new int[16];
-    static int count = 0;
     static Map<String, Integer> ids = new HashMap<>();
-
-    static int id(String name) {
-        Integer v = ids.get(name);
-        if (v != null) return v;
-        if (count == parent.length) {
-            parent = Arrays.copyOf(parent, count * 2);
-            size = Arrays.copyOf(size, count * 2);
-        }
-        parent[count] = count;
-        size[count] = 1;
-        ids.put(name, count);
-        return count++;
-    }
-
-    static int find(int x) {
-        int root = x;
-        while (parent[root] != root) root = parent[root];
-        while (parent[x] != root) { // сжатие пути
-            int next = parent[x];
-            parent[x] = root;
-            x = next;
-        }
-        return root;
-    }
+    static int count = 0;
+    static int[] size = new int[16];
+    static int[] parent = new int[16];
 
     static void union(int a, int b) {
         a = find(a);
@@ -52,7 +28,7 @@ public class SitesB {
             String[] e = line.split("\\+");
             String a = e[0].trim();
             String b = e[1].trim();
-            union(id(a), id(b)); // для петли a == b просто создаётся вершина
+            union(id(a), id(b));
         }
 
         List<Integer> sizes = new ArrayList<>();
@@ -67,5 +43,29 @@ public class SitesB {
             sb.append(sizes.get(i));
         }
         System.out.println(sb);
+    }
+
+    static int id(String name) {
+        Integer v = ids.get(name);
+        if (v != null) return v;
+        if (count == parent.length) {
+            parent = Arrays.copyOf(parent, count * 2);
+            size = Arrays.copyOf(size, count * 2);
+        }
+        parent[count] = count;
+        size[count] = 1;
+        ids.put(name, count);
+        return count++;
+    }
+
+    static int find(int x) {
+        int root = x;
+        while (parent[root] != root) root = parent[root];
+        while (parent[x] != root) {
+            int next = parent[x];
+            parent[x] = root;
+            x = next;
+        }
+        return root;
     }
 }
