@@ -33,7 +33,7 @@ public class SourceScannerA {
         if (!Files.exists(srcPath) || !Files.isDirectory(srcPath)) {
             return;
         }
-
+        //Обход дерева каталогов и сбор .java-файлов
         List<Path> javaFiles = new ArrayList<>();
         try {
             Files.walkFileTree(srcPath, new SimpleFileVisitor<>() {
@@ -69,7 +69,7 @@ public class SourceScannerA {
             String withoutPackageAndImports = removePackageAndImportsLinear(content);
             String trimmed = trimControlAndWhitespace(withoutPackageAndImports);
 
-            byte[] utf8Bytes = trimmed.getBytes(StandardCharsets.UTF_8);
+            byte[] utf8Bytes = trimmed.getBytes(StandardCharsets.UTF_8); //одирует строку в массив байтов UTF-8.
             String relativePath = srcPath.relativize(file).toString();
             results.add(new ScannedFile(relativePath, utf8Bytes.length));
         }
