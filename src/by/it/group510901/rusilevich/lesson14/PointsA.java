@@ -9,7 +9,6 @@ public class PointsA {
 
     public static void main(String[] args) {
         Scanner scanner = new Scanner(System.in);
-        // Читаем расстояние и число точек
         double d = Double.parseDouble(scanner.next());
         int n = Integer.parseInt(scanner.next());
 

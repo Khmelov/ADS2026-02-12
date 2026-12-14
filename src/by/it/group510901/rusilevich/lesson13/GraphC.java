@@ -22,7 +22,6 @@ public class GraphC {
         Map<String, TreeSet<String>> edges = new TreeMap<>();
         Map<String, TreeSet<String>> reversed = new TreeMap<>();
 
-        // Читаем ребра вида "A->B", разделитель - запятая
         for (String part : line.split(",")) {
             part = part.trim();
             if (part.isEmpty()) {
