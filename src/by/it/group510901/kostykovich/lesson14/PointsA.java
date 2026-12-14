@@ -29,8 +29,6 @@ public class PointsA {
         if (firstRoot == secondRoot) {
             return;
         }
-
-
         if (size[firstRoot] < size[secondRoot]) {
             int temporary = firstRoot;
             firstRoot = secondRoot;
@@ -75,7 +73,6 @@ public class PointsA {
         int[] clusterSizes = new int[pointCount];
         int clusterCount = 0;
         for (int i = 0; i < pointCount; i++) {
-            // Размер берём только у представителя группы.
             if (groups.parent[i] == i) {
                 clusterSizes[clusterCount++] = groups.size[i];
             }
