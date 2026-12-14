@@ -8,17 +8,14 @@ import java.util.Scanner;
 
 public class PointsA {
 
-    private static class Point3D {
-        final double x;
-        final double y;
-        final double z;
 
+    private static class Point3D {
+        double x, y, z;
         Point3D(double x, double y, double z) {
             this.x = x;
             this.y = y;
             this.z = z;
         }
-
         double distanceTo(Point3D other) {
             double dx = this.x - other.x;
             double dy = this.y - other.y;
@@ -27,46 +24,45 @@ public class PointsA {
         }
     }
 
+
     private static class DSU {
-        private final int[] parent;
-        private final int[] size;
+        int[] parent;
 
         DSU(int n) {
             parent = new int[n];
-            size = new int[n];
             for (int i = 0; i < n; i++) {
                 parent[i] = i;
-                size[i] = 1;
             }
         }
 
         int find(int x) {
-            if (parent[x] != x) {
-                parent[x] = find(parent[x]);
+            while (parent[x] != x) {
+                x = parent[x];
             }
-            return parent[x];
+            return x;
         }
 
         void union(int a, int b) {
             int rootA = find(a);
             int rootB = find(b);
-            if (rootA == rootB) {
-                return;
+            if (rootA != rootB) {
+                parent[rootB] = rootA;
             }
-            if (size[rootA] < size[rootB]) {
-                int tmp = rootA;
-                rootA = rootB;
-                rootB = tmp;
-            }
-            parent[rootB] = rootA;
-            size[rootA] += size[rootB];
         }
 
-        List<Integer> componentSizes() {
+
+        List<Integer> getComponentSizes() {
             List<Integer> sizes = new ArrayList<>();
+            int[] count = new int[parent.length];
+
             for (int i = 0; i < parent.length; i++) {
-                if (parent[i] == i) {
-                    sizes.add(size[i]);
+                int root = find(i);
+                count[root]++;
+            }
+
+            for (int i = 0; i < count.length; i++) {
+                if (count[i] > 0) {
+                    sizes.add(count[i]);
                 }
             }
             sizes.sort(Collections.reverseOrder());
@@ -78,15 +74,10 @@ public class PointsA {
         Scanner scanner = new Scanner(System.in);
         scanner.useLocale(Locale.US);
 
-        if (!scanner.hasNextDouble() || !scanner.hasNextInt()) {
-            scanner.close();
-            return;
-        }
-
         double maxDistance = scanner.nextDouble();
         int n = scanner.nextInt();
 
-        List<Point3D> points = new ArrayList<>(n);
+        List<Point3D> points = new ArrayList<>();
         for (int i = 0; i < n; i++) {
             double x = scanner.nextDouble();
             double y = scanner.nextDouble();
@@ -96,22 +87,21 @@ public class PointsA {
         scanner.close();
 
         DSU dsu = new DSU(n);
+
         for (int i = 0; i < n; i++) {
             for (int j = i + 1; j < n; j++) {
+
                 if (points.get(i).distanceTo(points.get(j)) < maxDistance) {
                     dsu.union(i, j);
                 }
             }
         }
 
-        List<Integer> sizes = dsu.componentSizes();
-        StringBuilder sb = new StringBuilder();
+        List<Integer> sizes = dsu.getComponentSizes();
         for (int i = 0; i < sizes.size(); i++) {
-            if (i > 0) {
-                sb.append(' ');
-            }
-            sb.append(sizes.get(i));
+            if (i > 0) System.out.print(" ");
+            System.out.print(sizes.get(i));
         }
-        System.out.println(sb);
+        System.out.println();
     }
 }

@@ -75,7 +75,6 @@ public class StatesHanoiTowerC {
         solveHanoi(n, 'A', 'B', 'C');
 
         DSU dsu = new DSU(totalSteps);
-        // Для каждой возможной наибольшей высоты (от 1 до n) храним индекс первого встреченного шага
         int[] firstStepForMaxHeight = new int[n + 1];
         for (int i = 0; i <= n; i++) {
             firstStepForMaxHeight[i] = -1;
@@ -99,7 +98,6 @@ public class StatesHanoiTowerC {
             }
         }
 
-        // Сортировка размеров поддеревьев по возрастанию
         for (int i = 0; i < clusterCount - 1; i++) {
             for (int j = i + 1; j < clusterCount; j++) {
                 if (clusterSizes[i] > clusterSizes[j]) {

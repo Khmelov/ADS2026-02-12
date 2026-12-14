@@ -90,12 +90,7 @@ public class GraphC {
         orderStack.push(current);
     }
 
-    private static void dfsSecond(
-            String current,
-            Map<String, Set<String>> revAdj,
-            Set<String> visited,
-            List<String> component
-    ) {
+    private static void dfsSecond(String current, Map<String, Set<String>> revAdj, Set<String> visited, List<String> component) {
         visited.add(current);
         component.add(current);
         for (String next : revAdj.getOrDefault(current, Collections.emptySet())) {
