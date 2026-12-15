@@ -1,4 +1,8 @@
+<<<<<<<< HEAD:src/by/it/group510901/kaleeva/lesson05/Lesson05Test.java
+package by.it.group510901.kaleeva.lesson05;
+========
 package by.it.group510901.filimonova.lesson01.lesson05;
+>>>>>>>> 72cbad6cfb9599698dbfe16e7b4e2713abaf023e:src/by/it/group510901/filimonova/lesson01/lesson05/Lesson05Test.java
 
 import org.junit.Test;
 
