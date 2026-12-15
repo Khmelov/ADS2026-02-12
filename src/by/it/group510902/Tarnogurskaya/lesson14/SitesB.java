@@ -4,18 +4,10 @@ import java.util.*;
 
 public class SitesB {
 
-    /**
-     * DSU (система непересекающихся множеств) на основе HashMap.
-     * В отличие от прошлой задачи (где были индексы точек 0..N-1 и обычные массивы),
-     * здесь названия сайтов — это строки, и мы заранее не знаем, сколько их будет.
-     * Поэтому используем словари (HashMap), чтобы динамически добавлять новые сайты.
-     */
     static class DSU {
-        // Ключ — сайт, значение — его "родитель" в дереве кластера.
-        // Если parent.get(x).equals(x), значит сайт x — главный (корень) своего кластера.
+        // Ключ — сайт, значение — его родитель в дереве кластера
         private final Map<String, String> parent;
-
-        // Ключ — главный сайт (корень), значение — количество сайтов в этом кластере.
+        // Ключ — главный сайт, значение — количество сайтов в этом кластере
         private final Map<String, Integer> size;
 
         public DSU() {
@@ -23,72 +15,48 @@ public class SitesB {
             size = new HashMap<>();
         }
 
-        /**
-         * Регистрирует новый сайт в структуре, если мы встретили его впервые.
-         * Изначально каждый сайт сам себе отдельный кластер размером 1.
-         */
         public void add(String x) {
             if (!parent.containsKey(x)) {
-                parent.put(x, x); // сам себе начальник
-                size.put(x, 1);   // в группе пока только он один
+                parent.put(x, x);
+                size.put(x, 1);
             }
         }
 
-        /**
-         * Находит главный сайт (корень кластера), к которому относится сайт x.
-         * Эвристика №2: Сжатие путей (Path Compression).
-         * Пока рекурсия поднимается вверх до корня, мы перепривязываем все пройденные сайты
-         * напрямую к главному корню. Дерево становится плоским.
-         */
         public String find(String x) {
             String p = parent.get(x);
             if (!p.equals(x)) {
-                String root = find(p); // рекурсивно ищем самого главного начальника
-                parent.put(x, root);   // запоминаем его напрямую, минуя посредников
+                String root = find(p);
+                parent.put(x, root);
                 return root;
             }
             return x;
         }
 
-        /**
-         * Объединяет два кластера сайтов в один.
-         * Эвристика №1: Объединение по размеру (Union by Size).
-         * Меньшую группу всегда подчиняем большей, чтобы глубина дерева росла минимально.
-         */
         public void union(String a, String b) {
-            add(a); // на всякий случай регистрируем сайты, если их еще нет
+            add(a);
             add(b);
 
-            String ra = find(a); // главный сайт в кластере первого сайта
-            String rb = find(b); // главный сайт в кластере второго сайта
-
-            // Если лидеры совпадают, сайты уже в одном кластере (между ними уже есть путь по ссылкам)
+            String ra = find(a);
+            String rb = find(b);
             if (ra.equals(rb)) return;
 
             int sa = size.get(ra);
             int sb = size.get(rb);
-
-            // Гарантируем, что ra — это корень БОЛЬШЕГО кластера, а rb — МЕНЬШЕГО
             if (sa < sb) {
                 String tmp = ra;
                 ra = rb;
                 rb = tmp;
             }
 
-            parent.put(rb, ra);                        // подчиняем меньший кластер большему
-            size.put(ra, size.get(ra) + size.get(rb)); // прибавляем размер меньшего кластера к большему
+            parent.put(rb, ra);
+            size.put(ra, size.get(ra) + size.get(rb));
         }
 
-        /**
-         * Собирает размеры всех уникальных кластеров в одну мапу:
-         * ключ — корень кластера, значение — его размер.
-         */
+        //Собирает размеры всех уникальных кластеров в одну мапу: ключ — корень кластера, значение — его размер
         public Map<String, Integer> getClusterSizes() {
             Map<String, Integer> rootSizes = new HashMap<>();
-            // Проходим по всем известным сайтам
             for (String x : parent.keySet()) {
-                String root = find(x); // находим корень для каждого сайта
-                // Если этот корень мы еще не учли, берем его готовый размер из мапы size
+                String root = find(x);
                 if (!rootSizes.containsKey(root)) {
                     rootSizes.put(root, size.get(root));
                 }
@@ -103,23 +71,20 @@ public class SitesB {
 
         // Читаем ввод построчно, пока не встретим строку "end"
         while (scanner.hasNextLine()) {
-            String line = scanner.nextLine().trim(); // убираем случайные пробелы по краям
-            if (line.isEmpty()) continue;            // пропускаем пустые строки
-            if (line.equals("end")) break;           // условие остановки чтения
+            String line = scanner.nextLine().trim();
+            if (line.isEmpty()) continue;
+            if (line.equals("end")) break;
 
-            int plusIdx = line.indexOf('+');         // ищем индекс символа '+'
-            if (plusIdx < 0) continue;               // защита от кривых строк без '+'
+            int plusIdx = line.indexOf('+');
+            if (plusIdx < 0) continue;
 
-            // Вырезаем названия двух сайтов до '+' и после '+'
+            // Вырезаем названия двух сайтов до + и после +
             String a = line.substring(0, plusIdx).trim();
             String b = line.substring(plusIdx + 1).trim();
 
-            // Важно вызвать add для обоих: если ввели ссылку сайта на самого себя ("site.ru+site.ru"),
-            // сайт должен попасть в структуру как отдельный кластер размером 1.
             dsu.add(a);
             dsu.add(b);
 
-            // Если это два разных сайта — объединяем их кластеры
             if (!a.equals(b)) {
                 dsu.union(a, b);
             }
@@ -129,7 +94,7 @@ public class SitesB {
         // Получаем коллекцию размеров всех кластеров, перекладываем в список и сортируем по возрастанию
         Collection<Integer> sizes = dsu.getClusterSizes().values();
         List<Integer> sorted = new ArrayList<>(sizes);
-        Collections.sort(sorted);
+        sorted.sort(Collections.reverseOrder());
 
         // Собираем итоговую строку чисел через пробел
         StringBuilder sb = new StringBuilder();
