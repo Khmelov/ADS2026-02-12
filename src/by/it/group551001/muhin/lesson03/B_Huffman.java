@@ -1,7 +1,9 @@
-package by.it.group551001.muhin.lesson03;
+package lesson03;
 
 import java.io.FileNotFoundException;
 import java.io.InputStream;
+import java.util.HashMap;
+import java.util.Map;
 import java.util.Scanner;
 
 // Lesson 3. B_Huffman.
@@ -57,8 +59,23 @@ public class B_Huffman {
         Integer length = scanner.nextInt();
         //!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!! НАЧАЛО ЗАДАЧИ !!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!1
         //тут запишите ваше решение
+        Map<String, Character> map = new HashMap<>();
+        for(int i = 0; i < count; i++) {
+            String num = scanner.next();
+            char letter = num.charAt(0);
+            String aaa = scanner.next();
+            map.put(aaa, letter);
+        }
+        String encode = scanner.next();
+        String temp = "";
+        for(int i = 0; i < length; i++) {
+            temp = temp + encode.charAt(i);
+            if(map.containsKey(temp)) {
+                result.append(map.get(temp));
+                temp = "";
 
-
+            }
+        }
         //!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!! КОНЕЦ ЗАДАЧИ !!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!1
         return result.toString(); //01001100100111
     }

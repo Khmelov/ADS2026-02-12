@@ -1,148 +1,290 @@
 package lesson15;
 
 import java.io.IOException;
+import java.nio.charset.StandardCharsets;
+import java.nio.file.FileVisitResult;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.nio.file.SimpleFileVisitor;
+import java.nio.file.attribute.BasicFileAttributes;
 import java.util.ArrayList;
+import java.util.Comparator;
 import java.util.List;
 
 public class SourceScannerC {
-    private static final int COPY_DISTANCE_LIMIT = 9;
+    private static final int MAX_EDITS = 9;
+    private static final int TOO_FAR = MAX_EDITS + 1;
+    private static final int BUCKET_COUNT = 64;
 
-    public static void main(String[] args) throws IOException {
-        List<SourceScannerUtils.SourceFile> files = new ArrayList<>();
-
-        for (SourceScannerUtils.SourceFile file : SourceScannerUtils.readJavaFiles()) {
-            String text = SourceScannerUtils.removePackageAndImports(file.text);
-            text = SourceScannerUtils.removeComments(text);
-            text = SourceScannerUtils.flattenWhitespace(text);
-            files.add(new SourceScannerUtils.SourceFile(file.path, text));
+    private record Source(String path, String text, int[] frequencies, List<String> copies) {
+        private Source(String path, String text) {
+            this(path, text, countCharacters(text), new ArrayList<>());
         }
 
-        List<List<Integer>> copies = new ArrayList<>();
-        for (int i = 0; i < files.size(); i++) {
-            copies.add(new ArrayList<>());
-        }
-
-        for (int i = 0; i < files.size(); i++) {
-            for (int j = i + 1; j < files.size(); j++) {
-                if (distanceAtMost(files.get(i).text, files.get(j).text, COPY_DISTANCE_LIMIT)) {
-                    copies.get(i).add(j);
-                    copies.get(j).add(i);
-                }
-            }
-        }
-
-        for (int i = 0; i < files.size(); i++) {
-            if (copies.get(i).isEmpty()) {
-                continue;
-            }
-            System.out.println(files.get(i).path);
-            for (int copyIndex : copies.get(i)) {
-                System.out.println(files.get(copyIndex).path);
-            }
-            System.out.println();
+        private int length() {
+            return text.length();
         }
     }
 
-    // Возвращает true, если расстояние Левенштейна не превышает limit.
-    // Используется узкая диагональная полоса: O(limit * max(n, m)) времени и O(min(n, m)) памяти.
-    private static boolean distanceAtMost(String first, String second, int limit) {
-        int firstStart = 0;
-        int secondStart = 0;
-        int firstEnd = first.length();
-        int secondEnd = second.length();
-
-        while (firstStart < firstEnd && secondStart < secondEnd
-                && first.charAt(firstStart) == second.charAt(secondStart)) {
-            firstStart++;
-            secondStart++;
-        }
-        while (firstStart < firstEnd && secondStart < secondEnd
-                && first.charAt(firstEnd - 1) == second.charAt(secondEnd - 1)) {
-            firstEnd--;
-            secondEnd--;
+    public static void main(String[] args) throws IOException {
+        List<Source> files = readSources();
+        files.sort(Comparator.comparingInt(Source::length));
+        if (files.isEmpty()) {
+            return;
         }
 
-        int firstLength = firstEnd - firstStart;
-        int secondLength = secondEnd - secondStart;
-        if (Math.abs(firstLength - secondLength) > limit) {
-            return false;
-        }
-        if (firstLength == 0) {
-            return secondLength <= limit;
-        }
-        if (secondLength == 0) {
-            return firstLength <= limit;
-        }
-
-        if (firstLength < secondLength) {
-            String tempString = first;
-            first = second;
-            second = tempString;
-
-            int tempStart = firstStart;
-            firstStart = secondStart;
-            secondStart = tempStart;
-
-            int tempEnd = firstEnd;
-            firstEnd = secondEnd;
-            secondEnd = tempEnd;
-
-            int tempLength = firstLength;
-            firstLength = secondLength;
-            secondLength = tempLength;
-        }
-
-        int n = firstLength;
-        int m = secondLength;
-        int infinity = limit + 1;
-        int[] previous = new int[m + 1];
-        int[] current = new int[m + 1];
-
-        int previousStart = 0;
-        int previousEnd = Math.min(m, limit);
-        for (int j = 0; j <= previousEnd; j++) {
-            previous[j] = j;
-        }
-
-        for (int i = 1; i <= n; i++) {
-            int currentStart = Math.max(0, i - limit);
-            int currentEnd = Math.min(m, i + limit);
-            int rowMinimum = infinity;
-
-            if (currentStart == 0) {
-                current[0] = i;
-                rowMinimum = i;
-            }
-
-            int from = Math.max(1, currentStart);
-            for (int j = from; j <= currentEnd; j++) {
-                int deletion = (j >= previousStart && j <= previousEnd)
-                        ? previous[j] + 1 : infinity;
-                int insertion = (j - 1 >= currentStart)
-                        ? current[j - 1] + 1 : infinity;
-                int substitution = (j - 1 >= previousStart && j - 1 <= previousEnd)
-                        ? previous[j - 1]
-                        + (first.charAt(firstStart + i - 1) == second.charAt(secondStart + j - 1) ? 0 : 1)
-                        : infinity;
-
-                int value = Math.min(Math.min(deletion, insertion), substitution);
-                current[j] = value;
-                if (value < rowMinimum) {
-                    rowMinimum = value;
+        int longest = files.get(files.size() - 1).length();
+        int[] previous = new int[longest + 1];
+        int[] current = new int[longest + 1];
+        for (int first = 0; first < files.size(); first++) {
+            Source left = files.get(first);
+            for (int second = first + 1; second < files.size(); second++) {
+                Source right = files.get(second);
+                if (right.length() - left.length() > MAX_EDITS) {
+                    break;
+                }
+                if (frequenciesMatch(left.frequencies(), right.frequencies())
+                        && withinDistance(left.text(), right.text(), previous, current)) {
+                    left.copies().add(right.path());
+                    right.copies().add(left.path());
                 }
             }
-
-            if (rowMinimum > limit) {
-                return false;
-            }
-
-            int[] temp = previous;
-            previous = current;
-            current = temp;
-            previousStart = currentStart;
-            previousEnd = currentEnd;
         }
 
-        return m >= previousStart && m <= previousEnd && previous[m] <= limit;
+        files.sort(Comparator.comparing(Source::path));
+        for (Source file : files) {
+            if (!file.copies().isEmpty()) {
+                file.copies().sort(Comparator.naturalOrder());
+                StringBuilder group = new StringBuilder(file.path()).append(System.lineSeparator());
+                for (String copy : file.copies()) {
+                    group.append("  ").append(copy).append(System.lineSeparator());
+                }
+                System.out.print(group);
+            }
+        }
+    }
+
+    private static List<Source> readSources() throws IOException {
+        Path root = Path.of(System.getProperty("user.dir"), "src");
+        List<Source> files = new ArrayList<>();
+        Files.walkFileTree(root, new SimpleFileVisitor<>() {
+            @Override
+            public FileVisitResult visitFile(Path file, BasicFileAttributes attributes) {
+                if (file.getFileName().toString().endsWith(".java")
+                        && (attributes.isRegularFile() || Files.isRegularFile(file))) {
+                    String source;
+                    try {
+                        source = Files.readString(file, StandardCharsets.UTF_8);
+                    } catch (IOException ignored) {
+                        return FileVisitResult.CONTINUE;
+                    }
+                    if (!source.contains("@" + "Test") && !source.contains("org.junit." + "Test")) {
+                        String normalized = normalizeSpaces(removeDeclarationsAndComments(source));
+                        files.add(new Source(root.relativize(file).toString(), normalized));
+                    }
+                }
+                return FileVisitResult.CONTINUE;
+            }
+        });
+        return files;
+    }
+
+    private static String removeDeclarationsAndComments(String source) {
+        StringBuilder result = new StringBuilder(source.length());
+        int copyFrom = 0;
+        int index = 0;
+        while (index < source.length()) {
+            char current = source.charAt(index);
+            if (current == '"' || current == '\'') {
+                index = literalEnd(source, index);
+            } else if (isComment(source, index)) {
+                int end = commentEnd(source, index);
+                result.append(source, copyFrom, index);
+                if (result.length() > 0 && end < source.length()
+                        && result.charAt(result.length() - 1) >= 33 && source.charAt(end) >= 33) {
+                    result.append(' ');
+                }
+                copyFrom = end;
+                index = end;
+            } else if (Character.isJavaIdentifierStart(source.codePointAt(index))) {
+                int start = index;
+                do {
+                    index += Character.charCount(source.codePointAt(index));
+                } while (index < source.length() && Character.isJavaIdentifierPart(source.codePointAt(index)));
+                if (isDeclaration(source, start, index)) {
+                    index = declarationEnd(source, index);
+                    int lineStart = start;
+                    while (lineStart > copyFrom && isHorizontalSpace(source.charAt(lineStart - 1))) {
+                        lineStart--;
+                    }
+                    int lineEnd = index;
+                    while (lineEnd < source.length() && isHorizontalSpace(source.charAt(lineEnd))) {
+                        lineEnd++;
+                    }
+                    if ((lineStart == 0 || isLineBreak(source.charAt(lineStart - 1)))
+                            && (lineEnd == source.length() || isLineBreak(source.charAt(lineEnd)))) {
+                        start = lineStart;
+                        index = afterLineBreak(source, lineEnd);
+                    }
+                    result.append(source, copyFrom, start);
+                    copyFrom = index;
+                }
+            } else {
+                index++;
+            }
+        }
+        return result.append(source, copyFrom, source.length()).toString();
+    }
+
+    private static boolean isDeclaration(String source, int start, int end) {
+        int length = end - start;
+        return (length == 7 && source.startsWith("package", start))
+                || (length == 6 && source.startsWith("import", start));
+    }
+
+    private static int declarationEnd(String source, int index) {
+        while (index < source.length() && source.charAt(index) != ';') {
+            index = isComment(source, index) ? commentEnd(source, index) : index + 1;
+        }
+        return Math.min(index + 1, source.length());
+    }
+
+    private static int literalEnd(String source, int start) {
+        char quote = source.charAt(start);
+        boolean textBlock = quote == '"' && source.startsWith("\"\"\"", start);
+        int index = start + (textBlock ? 3 : 1);
+        while (index < source.length()) {
+            char current = source.charAt(index);
+            if (current == '\\') {
+                index += 2;
+            } else if (current == quote && (!textBlock || source.startsWith("\"\"\"", index))) {
+                return index + (textBlock ? 3 : 1);
+            } else {
+                index++;
+            }
+        }
+        return source.length();
+    }
+
+    private static boolean isComment(String source, int index) {
+        return source.charAt(index) == '/' && index + 1 < source.length()
+                && (source.charAt(index + 1) == '/' || source.charAt(index + 1) == '*');
+    }
+
+    private static int commentEnd(String source, int start) {
+        int index = start + 2;
+        if (source.charAt(start + 1) == '/') {
+            while (index < source.length() && !isLineBreak(source.charAt(index))) {
+                index++;
+            }
+            return index;
+        }
+        int close = source.indexOf("*/", index);
+        return close < 0 ? source.length() : close + 2;
+    }
+
+    private static String normalizeSpaces(String text) {
+        StringBuilder result = new StringBuilder(text.length());
+        boolean afterWhitespace = false;
+        for (int index = 0; index < text.length(); index++) {
+            char current = text.charAt(index);
+            if (current < 33) {
+                afterWhitespace = true;
+            } else {
+                if (afterWhitespace && result.length() > 0) {
+                    result.append(' ');
+                }
+                result.append(current);
+                afterWhitespace = false;
+            }
+        }
+        return result.toString();
+    }
+
+    private static boolean isHorizontalSpace(char current) {
+        return current < 33 && !isLineBreak(current);
+    }
+
+    private static boolean isLineBreak(char current) {
+        return current == '\r' || current == '\n';
+    }
+
+    private static int afterLineBreak(String text, int index) {
+        if (index == text.length()) {
+            return index;
+        }
+        if (text.charAt(index) == '\r' && index + 1 < text.length() && text.charAt(index + 1) == '\n') {
+            return index + 2;
+        }
+        return index + 1;
+    }
+
+    private static int[] countCharacters(String text) {
+        int[] frequencies = new int[BUCKET_COUNT];
+        for (int index = 0; index < text.length(); index++) {
+            frequencies[text.charAt(index) % BUCKET_COUNT]++;
+        }
+        return frequencies;
+    }
+
+    private static boolean frequenciesMatch(int[] left, int[] right) {
+        int difference = 0;
+        for (int bucket = 0; bucket < BUCKET_COUNT; bucket++) {
+            difference += Math.abs(left[bucket] - right[bucket]);
+            if (difference > 2 * MAX_EDITS) {
+                return false;
+            }
+        }
+        return true;
+    }
+
+    private static boolean withinDistance(String left, String right, int[] previous, int[] current) {
+        int start = 0;
+        int leftEnd = left.length();
+        int rightEnd = right.length();
+        while (start < leftEnd && left.charAt(start) == right.charAt(start)) {
+            start++;
+        }
+        while (leftEnd > start && left.charAt(leftEnd - 1) == right.charAt(rightEnd - 1)) {
+            leftEnd--;
+            rightEnd--;
+        }
+        int rows = leftEnd - start;
+        int columns = rightEnd - start;
+        if (rows == 0) {
+            return columns <= MAX_EDITS;
+        }
+
+        int initialEnd = Math.min(columns, MAX_EDITS);
+        for (int column = 0; column <= initialEnd; column++) {
+            previous[column] = column;
+        }
+        if (initialEnd < columns) {
+            previous[initialEnd + 1] = TOO_FAR;
+        }
+
+        for (int row = 1; row <= rows; row++) {
+            int low = Math.max(1, row - MAX_EDITS);
+            int high = Math.min(columns, row + MAX_EDITS);
+            current[low - 1] = row <= MAX_EDITS ? row : TOO_FAR;
+            int minimum = current[low - 1];
+            char character = left.charAt(start + row - 1);
+            for (int column = low; column <= high; column++) {
+                int substitution = previous[column - 1]
+                        + (character == right.charAt(start + column - 1) ? 0 : 1);
+                current[column] = Math.min(substitution, 1 + Math.min(previous[column], current[column - 1]));
+                minimum = Math.min(minimum, current[column]);
+            }
+            if (minimum > MAX_EDITS) {
+                return false;
+            }
+            if (high < columns) {
+                current[high + 1] = TOO_FAR;
+            }
+            int[] swap = previous;
+            previous = current;
+            current = swap;
+        }
+        return previous[columns] <= MAX_EDITS;
     }
 }

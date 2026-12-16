@@ -1,4 +1,4 @@
-package by.it.group551001.muhin.lesson03;
+package lesson03;
 
 import java.io.FileNotFoundException;
 import java.io.InputStream;
@@ -44,8 +44,8 @@ public class A_Huffman {
     static private final Map<Character, String> codes = new TreeMap<>();
 
     public static void main(String[] args) throws FileNotFoundException {
-        InputStream inputStream = by.it.group551001.muhin.lesson03.A_Huffman.class.getResourceAsStream("dataA.txt");
-        by.it.group551001.muhin.lesson03.A_Huffman instance = new by.it.group551001.muhin.lesson03.A_Huffman();
+        InputStream inputStream = A_Huffman.class.getResourceAsStream("dataA.txt");
+        A_Huffman instance = new A_Huffman();
         long startTime = System.currentTimeMillis();
         String result = instance.encode(inputStream);
         long finishTime = System.currentTimeMillis();
@@ -68,44 +68,61 @@ public class A_Huffman {
         Map<Character, Integer> count = new HashMap<>();
         //1. переберем все символы по очереди и рассчитаем их частоту в Map count
         //для каждого символа добавим 1 если его в карте еще нет или инкремент если есть.
-        for(int i = 0; i < s.length(); i++) {
-            count.merge(s.charAt(i), 1, Integer::sum);
+
+        for (int i = 0; i < s.length(); i++) {
+            char c = s.charAt(i);
+            if (count.containsKey(c)) {
+                count.put(c, count.get(c) + 1);
+            } else {
+                count.put(c, 1);
+            }
         }
+
         //2. перенесем все символы в приоритетную очередь в виде листьев
-        PriorityQueue<by.it.group551001.muhin.lesson03.A_Huffman.Node> priorityQueue = new PriorityQueue<>();
+        PriorityQueue<Node> priorityQueue = new PriorityQueue<>();
+
         for (Map.Entry<Character, Integer> entry : count.entrySet()) {
-            priorityQueue.add(new by.it.group551001.muhin.lesson03.A_Huffman.LeafNode(entry.getValue(), entry.getKey()));
+            char c = entry.getKey();
+            int freq = entry.getValue();
+            priorityQueue.add(new LeafNode(freq, c));
         }
+
+        // 3. Строим дерево Хаффмана
+        if (priorityQueue.size() == 1) {
+            priorityQueue.add(new LeafNode(0, '\0'));
+        }
+
+        while (priorityQueue.size() > 1) {
+            Node left = priorityQueue.poll();
+            Node right = priorityQueue.poll();
+            Node parent = new InternalNode(left, right);
+            priorityQueue.add(parent);
+        }
+
+        // 4. Генерируем коды
+        Node root = priorityQueue.poll();
+        root.fillCodes("");
 
         //3. вынимая по два узла из очереди (для сборки родителя)
         //и возвращая этого родителя обратно в очередь
         //построим дерево кодирования Хаффмана.
         //У родителя частоты детей складываются.
-        while (priorityQueue.size() > 1) {
-            by.it.group551001.muhin.lesson03.A_Huffman.Node left = priorityQueue.poll(); // вынимаем наименьший
-            by.it.group551001.muhin.lesson03.A_Huffman.Node right = priorityQueue.poll(); // вынимаем второй наименьший
-            priorityQueue.add(new by.it.group551001.muhin.lesson03.A_Huffman.InternalNode(left, right)); // создаём родителя и кладём обратно
-        }
+
         //4. последний из родителей будет корнем этого дерева
         //это будет последний и единственный элемент оставшийся в очереди priorityQueue.
-        by.it.group551001.muhin.lesson03.A_Huffman.Node root = priorityQueue.poll();
-        if (root instanceof by.it.group551001.muhin.lesson03.A_Huffman.LeafNode) {
-            root.fillCodes("0");
-        } else {
-            root.fillCodes("");
-        }
         StringBuilder sb = new StringBuilder();
-        //.....
         for (int i = 0; i < s.length(); i++) {
-            sb.append(codes.get(s.charAt(i)));
+            char c = s.charAt(i);
+            sb.append(codes.get(c));
         }
+
         return sb.toString();
         //01001100100111
         //01001100100111
     }
 
     //Изучите классы Node InternalNode LeafNode
-    abstract class Node implements Comparable<by.it.group551001.muhin.lesson03.A_Huffman.Node> {
+    abstract class Node implements Comparable<Node> {
         //абстрактный класс элемент дерева
         //(сделан abstract, чтобы нельзя было использовать его напрямую)
         //а только через его версии InternalNode и LeafNode
@@ -123,21 +140,21 @@ public class A_Huffman {
         //метод нужен для корректной работы узла в приоритетной очереди
         //или для сортировок
         @Override
-        public int compareTo(by.it.group551001.muhin.lesson03.A_Huffman.Node o) {
+        public int compareTo(Node o) {
             return Integer.compare(frequence, o.frequence);
         }
     }
 
     ////////////////////////////////////////////////////////////////////////////////////
     //расширение базового класса до внутреннего узла дерева
-    private class InternalNode extends by.it.group551001.muhin.lesson03.A_Huffman.Node {
+    private class InternalNode extends Node {
         //внутренный узел дерева
-        by.it.group551001.muhin.lesson03.A_Huffman.Node left;  //левый ребенок бинарного дерева
-        by.it.group551001.muhin.lesson03.A_Huffman.Node right; //правый ребенок бинарного дерева
+        Node left;  //левый ребенок бинарного дерева
+        Node right; //правый ребенок бинарного дерева
 
         //для этого дерева не существует внутренних узлов без обоих детей
         //поэтому вот такого конструктора будет достаточно
-        InternalNode(by.it.group551001.muhin.lesson03.A_Huffman.Node left, by.it.group551001.muhin.lesson03.A_Huffman.Node right) {
+        InternalNode(Node left, Node right) {
             super(left.frequence + right.frequence);
             this.left = left;
             this.right = right;
@@ -154,7 +171,7 @@ public class A_Huffman {
 
     ////////////////////////////////////////////////////////////////////////////////////
     //расширение базового класса до листа дерева
-    private class LeafNode extends by.it.group551001.muhin.lesson03.A_Huffman.Node {
+    private class LeafNode extends Node {
         //лист
         char symbol; //символы хранятся только в листах
 

@@ -1,4 +1,4 @@
-package by.it.group551001.muhin.lesson04;
+package lesson04;
 
 import java.io.FileNotFoundException;
 import java.io.InputStream;
@@ -43,6 +43,48 @@ public class C_GetInversions {
         System.out.print(result);
     }
 
+    private static int mergeAndCount(int[] arr, int l, int m, int r) {
+        int[] left = new int[m - l + 1];
+        int[] right = new int[r - m];
+
+        System.arraycopy(arr, l, left, 0, m - l + 1);
+        System.arraycopy(arr, m + 1, right, 0, r - m);
+
+        int i = 0, j = 0, k = l;
+        int count = 0;
+
+        while (i < left.length && j < right.length) {
+            if (left[i] <= right[j])
+                arr[k++] = left[i++];
+            else {
+                arr[k++] = right[j++];
+                count += (m - l + 1) - i;
+            }
+        }
+
+        while (i < left.length)
+            arr[k++] = left[i++];
+
+        while (j < right.length)
+            arr[k++] = right[j++];
+
+        return count;
+    }
+
+    private static int mergeSortAndCount(int[] arr, int l, int r) {
+        int count = 0;
+
+        if (l < r) {
+            int m = (l + r) / 2;
+
+            count += mergeSortAndCount(arr, l, m);
+            count += mergeSortAndCount(arr, m + 1, r);
+            count += mergeAndCount(arr, l, m, r);
+        }
+
+        return count;
+    }
+
     int calc(InputStream stream) throws FileNotFoundException {
         //подготовка к чтению данных
         Scanner scanner = new Scanner(stream);
@@ -57,6 +99,7 @@ public class C_GetInversions {
         int result = 0;
         //!!!!!!!!!!!!!!!!!!!!!!!!     тут ваше решение   !!!!!!!!!!!!!!!!!!!!!!!!
 
+        result = mergeSortAndCount(a, 0, n - 1);
 
         //!!!!!!!!!!!!!!!!!!!!!!!!!     КОНЕЦ ЗАДАЧИ     !!!!!!!!!!!!!!!!!!!!!!!!!
         return result;

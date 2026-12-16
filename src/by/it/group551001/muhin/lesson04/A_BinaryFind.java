@@ -1,4 +1,4 @@
-package by.it.group551001.muhin.lesson04;
+package lesson04;
 
 import java.io.FileNotFoundException;
 import java.io.InputStream;
@@ -41,24 +41,33 @@ public class A_BinaryFind {
         //подготовка к чтению данных
         Scanner scanner = new Scanner(stream);
         //!!!!!!!!!!!!!!!!!!!!!!!!!     НАЧАЛО ЗАДАЧИ     !!!!!!!!!!!!!!!!!!!!!!!!!
-
         //размер отсортированного массива
         int n = scanner.nextInt();
         //сам отсортированный массива
-        int[] a = new int[n];
+        int[] a=new int[n];
         for (int i = 1; i <= n; i++) {
-            a[i - 1] = scanner.nextInt();
+            a[i-1] = scanner.nextInt();
         }
 
         //размер массива индексов
         int k = scanner.nextInt();
-        int[] result = new int[k];
+        int[] result=new int[k];
         for (int i = 0; i < k; i++) {
             int value = scanner.nextInt();
             //тут реализуйте бинарный поиск индекса
-
-
             result[i] = 0;
+            int j, l = 0, r = n - 1;
+            while (l <= r && result[i] == 0) {
+                j = (l + r) / 2;
+                if (a[j] == value)
+                    result[i] = j + 1;
+                else if (value > a[j])
+                    l = j + 1;
+                else
+                    r = j - 1;
+            }
+            if (result[i] == 0)
+                result[i] = -1;
         }
         //!!!!!!!!!!!!!!!!!!!!!!!!!     КОНЕЦ ЗАДАЧИ     !!!!!!!!!!!!!!!!!!!!!!!!!
         return result;
