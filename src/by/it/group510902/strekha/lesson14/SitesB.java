@@ -1,21 +1,12 @@
 package by.it.group510902.strekha.lesson14;
 
 import java.util.*;
-//Объединяем сайты в группы (компоненты связности) через DSU по введённым парам ссылок
-//  до слова end и выводим количество сайтов в каждой группе.
-
-
 public class SitesB {
 
-    // Класс для объединения сайтов в группы
     static class DSU {
-        // Ключ — название сайта, значение — его родитель
         private final Map<String, String> parent;
-        // Ключ — корень группы, значение — размер группы
         private final Map<String, Integer> size;
-        // Конструктор DSU
         public DSU() {
-            // Создаем два пустых словаря
             parent = new HashMap<>();
             size = new HashMap<>();
         }
