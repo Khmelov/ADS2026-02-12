@@ -19,7 +19,7 @@ public class MySplayMap implements NavigableMap<Integer, String> {
     }
 
     private Node root;
-    private int size; // отдельно держим размер, чтобы size() был за о(1) а не обходить всё дерево
+    private int size;
 
     // правый поворот: левый ребёнок x поднимается наверх, x уезжает вправо
     private Node rotateRight(Node x) {
@@ -38,13 +38,13 @@ public class MySplayMap implements NavigableMap<Integer, String> {
     }
 
     // вот тут вся суть сплей-дерева: каждый раз когда мы что-то искали или добавляли,
-    // этот узел надо поднять в самый корень чтобы следующие запросы к нему были за о(1)
+    // этот узел надо поднять в самый корень
     private Node splay(Node h, int key) {
         if (h == null) return null;
 
         // если ключ меньше, значит цель в левом поддереве, надо там посплейить а потом поднять
         if (key < h.key) {
-            if (h.left == null) return h; // ключа нет, но текущий всё равно можно поднять (хотя в стандартной реализации тут просто выходим)
+            if (h.left == null) return h; // ключа нет, но текущий всё равно можно поднять
 
             // zig-zig случай (левый-левый): сначала крутим деда, потом родителя
             if (key < h.left.key) {

@@ -19,23 +19,21 @@ public class MyRbMap implements SortedMap<Integer, String> {
         Node(int key, String value) {
             this.key = key;
             this.value = value;
-            this.color = RED; // новый узел всегда красный — это свойство кч-дерева
+            this.color = RED; // новый узел всегда красный
         }
     }
 
     private Node root;
-    private int size; // отдельно держим размер, чтобы size() был за о(1)
+    private int size;
 
     private boolean isRed(Node n) {
-        // null считаем чёрным (правило кч-дерева: листья чёрные)
+        // null считаем чёрным
         return n != null && n.color == RED;
     }
 
     private Node grandparent(Node n) {
         return n.parent == null ? null : n.parent.parent;
     }
-
-    // метод uncle() удалил, потому что он нигде не вызывался — я в insertFixup обращаюсь к дяде напрямую через g.right/g.left
 
     private void rotateLeft(Node x) {
         // зеркало правому повороту, тут y из правого ребёнка становится над x
@@ -78,7 +76,8 @@ public class MyRbMap implements SortedMap<Integer, String> {
                     z = g;
                 } else {
                     if (z == z.parent.right) {
-                        // случай 2: дядя чёрный, но мы правый ребёнок — сначала левый поворот у родителя, чтобы свести к случаю 3
+                        // случай 2: дядя чёрный, но мы правый ребёнок —
+                        // сначала левый поворот у родителя, чтобы свести к случаю 3
                         z = z.parent;
                         rotateLeft(z);
                     }

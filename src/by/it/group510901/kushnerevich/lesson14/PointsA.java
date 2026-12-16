@@ -1,9 +1,9 @@
 package by.it.group510901.kushnerevich.lesson14;
+
 import java.util.*;
 
 public class PointsA {
 
-    // Класс для представления точки в трехмерном пространстве
     static class Point {
         double x, y, z;
 
@@ -12,20 +12,12 @@ public class PointsA {
             this.y = y;
             this.z = z;
         }
-
-        // Вычисление евклидова расстояния до другой точки
-        double distanceTo(Point other) {
-            double dx = this.x - other.x;
-            double dy = this.y - other.y;
-            double dz = this.z - other.z;
-            return Math.sqrt(dx * dx + dy * dy + dz * dz);
-        }
     }
 
-    // Структура данных DSU с эвристикой по размеру
+    // dsu - система непересекающихся множеств, чтобы объединять точки в кластеры
     static class DSU {
-        int[] parent;
-        int[] size;
+        int[] parent; // родитель вершины i
+        int[] size;   // размер поддерева, актуально только для корней
 
         DSU(int n) {
             parent = new int[n];
@@ -36,77 +28,83 @@ public class PointsA {
             }
         }
 
-        int find(int i) {
-            if (parent[i] == i) {
-                return i;
+        // ищем корень множества, к которому принадлежит x
+        // делаем сжатие путей: все вершины на пути перевешиваем на корень
+        int find(int x) {
+            if (parent[x] != x) {
+                parent[x] = find(parent[x]);
             }
-            return parent[i] = find(parent[i]); // Сжатие путей
+            return parent[x];
         }
 
-        void union(int i, int j) {
-            int rootI = find(i);
-            int rootJ = find(j);
-            if (rootI != rootJ) {
-                // Объединение по размеру поддерева (меньшее дерево подвешиваем к большему)
-                if (size[rootI] < size[rootJ]) {
-                    int temp = rootI;
-                    rootI = rootJ;
-                    rootJ = temp;
+        // объединяем два множества, меньшее дерево подвешиваем к корню большего
+        void union(int x, int y) {
+            int rootX = find(x);
+            int rootY = find(y);
+            if (rootX != rootY) {
+                if (size[rootX] < size[rootY]) {
+                    parent[rootX] = rootY;
+                    size[rootY] += size[rootX];
+                } else {
+                    parent[rootY] = rootX;
+                    size[rootX] += size[rootY];
                 }
-                parent[rootJ] = rootI;
-                size[rootI] += size[rootJ];
             }
         }
     }
 
     public static void main(String[] args) {
         Scanner scanner = new Scanner(System.in);
-        if (!scanner.hasNextDouble()) return;
-
-        double D = scanner.nextDouble();
-        int N = scanner.nextInt();
-
-        Point[] points = new Point[N];
-        for (int i = 0; i < N; i++) {
-            double x = scanner.nextDouble();
-            double y = scanner.nextDouble();
-            double z = scanner.nextDouble();
-            points[i] = new Point(x, y, z);
+        // если на входе нет числа выходим
+        if (!scanner.hasNextDouble()) {
+            return;
         }
 
-        DSU dsu = new DSU(N);
+        // читаем допустимое расстояние и кол-во точек
+        double distance = scanner.nextDouble();
+        int n = scanner.nextInt();
 
-        // Проверяем все пары точек и объединяем их, если расстояние меньше D
-        for (int i = 0; i < N; i++) {
-            for (int j = i + 1; j < N; j++) {
-                if (points[i].distanceTo(points[j]) < D) {
+        Point[] points = new Point[n];
+        for (int i = 0; i < n; i++) {
+            points[i] = new Point(scanner.nextDouble(), scanner.nextDouble(), scanner.nextDouble());
+        }
+
+        // создаём dsu
+        DSU dsu = new DSU(n);
+
+        // перебираем все пары точек
+        for (int i = 0; i < n; i++) {
+            for (int j = i + 1; j < n; j++) {
+                // считаем расстояние в 3d
+                double dist = Math.hypot(
+                        Math.hypot(points[i].x - points[j].x, points[i].y - points[j].y),
+                        points[i].z - points[j].z
+                );
+                if (dist < distance) {
                     dsu.union(i, j);
                 }
             }
         }
 
-        // Собираем размеры кластеров
-        List<Integer> clusterSizes = new ArrayList<>();
-        boolean[] visited = new boolean[N];
-        for (int i = 0; i < N; i++) {
+        // считаем размеры кластеров: находим корень и увеличиваем счётчик
+        Map<Integer, Integer> clusterSizesMap = new HashMap<>();
+        for (int i = 0; i < n; i++) {
             int root = dsu.find(i);
-            if (!visited[root]) {
-                clusterSizes.add(dsu.size[root]);
-                visited[root] = true;
-            }
+            clusterSizesMap.put(root, clusterSizesMap.getOrDefault(root, 0) + 1);
         }
 
-        // Сортируем размеры в порядке возрастания
-        Collections.sort(clusterSizes);
+        List<Integer> sizes = new ArrayList<>(clusterSizesMap.values());
 
-        // Выводим результат
+        sizes.sort(Collections.reverseOrder()); //по убыванию
+
         StringBuilder sb = new StringBuilder();
-        for (int i = 0; i < clusterSizes.size(); i++) {
-            sb.append(clusterSizes.get(i));
-            if (i < clusterSizes.size() - 1) {
+        for (int i = 0; i < sizes.size(); i++) {
+            if (i > 0) {
                 sb.append(" ");
             }
+            sb.append(sizes.get(i));
         }
-        System.out.println(sb.toString());
+
+        System.out.println(sb);
     }
 }
