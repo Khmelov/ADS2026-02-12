@@ -1,4 +1,4 @@
-package lesson11;
+package by.it.group551002.mazin.lesson11;
 
 
 import by.it.HomeWork;
