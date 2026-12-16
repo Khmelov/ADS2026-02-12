@@ -7,7 +7,7 @@ import java.util.ListIterator;
 
 public class ListA<E> implements List<E> {
 
-    //Создайте аналог списка БЕЗ использования других классов СТАНДАРТНОЙ БИБЛИОТЕКИ
+
     @SuppressWarnings("unchecked")
     private E[] elements = (E[]) new Object[10];
     private int size = 0;
