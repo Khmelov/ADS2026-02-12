@@ -1,5 +1,4 @@
-
-package lesson15;
+package by.it.group551002.mazin.lesson15;
 
 import java.io.File;
 import java.io.IOException;
