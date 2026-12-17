@@ -43,8 +43,8 @@ public class StatesHanoiTowerC {
     }
 
     // Поля для отслеживания высот стержней, номера текущего шага и группировки по максимальной высоте.
-    private static int[] heights;          // Текущее количество дисков на стержнях: 0-A, 1-B, 2-C
-    private static int stepIndex;          // Счётчик шагов (от 0 до 2^N - 2)
+    private static int[] heights;          // Текущее количество дисков на стержнях
+    private static int stepIndex;          // Счётчик шагов
     private static int[] firstStepWithMax; // Запоминает индекс первого шага с каждой максимальной высотой
     private static DSU dsu;
 
@@ -52,7 +52,7 @@ public class StatesHanoiTowerC {
         Scanner scanner = new Scanner(System.in);
         int n = scanner.nextInt();
 
-        // Всего ходов в Ханойских башнях ровно 2^N - 1 (стартовое состояние не считаем).
+        // Всего ходов в Ханойских башнях.
         int totalSteps = (1 << n) - 1;
         dsu = new DSU(totalSteps);
         heights = new int[]{n, 0, 0};

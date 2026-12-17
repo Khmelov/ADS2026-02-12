@@ -60,12 +60,15 @@ public class PointsA {
         DSU dsu = new DSU(n);
         for (int i = 0; i < n; i++) {
             for (int j = i + 1; j < n; j++) {
+                //считаем разности координат по каждой из трёх осей.
                 double dx = points[i][0] - points[j][0];
                 double dy = points[i][1] - points[j][1];
                 double dz = points[i][2] - points[j][2];
+                //вычисляем евклидово расстояние между точками
                 double dist = Math.sqrt(dx * dx + dy * dy + dz * dz);
 
                 if (dist < maxDist) {
+                    //объединяем кластеры точек i и j
                     dsu.union(i, j);
                 }
             }
