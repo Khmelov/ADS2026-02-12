@@ -22,7 +22,7 @@ public class MyPriorityQueue<E> implements Queue<E> {
             copy[i] = heap[i];
         heap = copy;
     }
-//рост
+
     private void siftUp(int k, E x) {
         Comparable<? super E> key = (Comparable<? super E>) x;
         while (k > 0) {
@@ -168,7 +168,7 @@ public class MyPriorityQueue<E> implements Queue<E> {
         removeAt(i);
         return true;
     }
-// извлечение
+
     @Override
     public E poll() {
         final Object[] es = heap;
