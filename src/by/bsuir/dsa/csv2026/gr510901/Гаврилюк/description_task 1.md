@@ -1,0 +1,1 @@
+Parallel Log Processing: Minimizing the Slowest Worker's Time

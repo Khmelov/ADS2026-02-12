@@ -1,0 +1,6 @@
+5
+PUT 1 k old 10
+PUT 2 k new 2
+CLEAN 4
+GET 4 k
+CLEAN 11
