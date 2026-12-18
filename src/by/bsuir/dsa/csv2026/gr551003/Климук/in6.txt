@@ -1,0 +1,7 @@
+6
+ADD x 1
+ADD y 2
+POLL 1
+POLL 1
+POLL 2
+POLL 2
