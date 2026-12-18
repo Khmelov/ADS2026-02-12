@@ -1,0 +1,94 @@
+package by.bsuir.dsa.csv2026.gr551001.Беляк;
+
+import java.io.*;
+import org.junit.Test;
+import static org.junit.Assert.*;
+
+public class Solution {
+    static long[] t,a;
+    static void build(int v,int l,int r){
+        if(l==r){t[v]=a[l];return;}
+        int m=(l+r)/2;
+        build(v*2,l,m); build(v*2+1,m+1,r);
+        t[v]=Math.max(t[v*2],t[v*2+1]);
+    }
+    static void update(int v,int l,int r,int p,long x){
+        if(l==r){t[v]=x;return;}
+        int m=(l+r)/2;
+        if(p<=m)update(v*2,l,m,p,x);
+        else update(v*2+1,m+1,r,p,x);
+        t[v]=Math.max(t[v*2],t[v*2+1]);
+    }
+    static long query(int v,int l,int r,int x,int y){
+        if(x>y)return -1;
+        if(x==l&&y==r)return t[v];
+        int m=(l+r)/2;
+        return Math.max(query(v*2,l,m,x,Math.min(y,m)),
+                query(v*2+1,m+1,r,Math.max(x,m+1),y));
+    }
+    public static void main(String[] args)throws Exception{
+        BufferedReader br=new BufferedReader(new InputStreamReader(System.in));
+        StringTokenizer st=new StringTokenizer(br.readLine());
+        int n=Integer.parseInt(st.nextToken()),q=Integer.parseInt(st.nextToken());
+        a=new long[n+1]; t=new long[4*n+5];
+        st=new StringTokenizer(br.readLine());
+        for(int i=1;i<=n;i++)a[i]=Long.parseLong(st.nextToken());
+        build(1,1,n);
+        StringBuilder out=new StringBuilder();
+        while(q-->0){
+            st=new StringTokenizer(br.readLine());
+            int type=Integer.parseInt(st.nextToken());
+            if(type==1){
+                int p=Integer.parseInt(st.nextToken());
+                long x=Long.parseLong(st.nextToken());
+                update(1,1,n,p,x);
+            }else{
+                int l=Integer.parseInt(st.nextToken()),r=Integer.parseInt(st.nextToken());
+                out.append(query(1,1,n,l,r)).append('\n');
+            }
+        }
+        System.out.print(out);
+    }
+    public static class Tests{
+        static String run(String s)throws Exception{
+            InputStream old=System.in; PrintStream oldOut=System.out;
+            ByteArrayOutputStream out=new ByteArrayOutputStream();
+            try{
+                System.setIn(new ByteArrayInputStream(s.getBytes()));
+                System.setOut(new PrintStream(out));
+                Solution.main(new String[0]);
+            }finally{System.setIn(old);System.setOut(oldOut);}
+            return out.toString().trim().replace("\r\n","\n");
+        }
+        @Test public void test1()throws Exception{
+            assertEquals("320\n500\n500",run("5 4\n120 180 150 320 270\n2 1 5\n1 3 500\n2 1 5\n2 2 4"));
+        }
+        @Test public void test2()throws Exception{
+            assertEquals("7\n0\n1000000000",run("1 5\n7\n2 1 1\n1 1 0\n2 1 1\n1 1 1000000000\n2 1 1"));
+        }
+        @Test public void test3()throws Exception{
+            assertEquals("4\n4",run("5 4\n4 4 4 4 4\n2 2 4\n1 3 4\n2 1 5\n1 5 2"));
+        }
+        @Test public void test4()throws Exception{
+            assertEquals("3\n5\n4",run("5 4\n1 2 3 4 5\n2 1 3\n2 2 5\n1 5 0\n2 3 5"));
+        }
+        @Test public void test5()throws Exception{
+            assertEquals("9\n7\n7",run("5 4\n9 7 5 3 1\n2 1 5\n2 2 4\n1 1 0\n2 1 2"));
+        }
+        @Test public void test6()throws Exception{
+            assertEquals("30\n20\n1",run("4 5\n10 20 30 40\n1 4 5\n2 1 4\n1 3 1\n2 2 4\n2 3 3"));
+        }
+        @Test public void test7()throws Exception{
+            assertEquals("2\n6\n6\n8",run("4 4\n8 2 6 4\n2 2 2\n2 3 3\n2 2 3\n2 1 4"));
+        }
+        @Test public void test8()throws Exception{
+            assertEquals("0\n5",run("3 4\n0 0 0\n2 1 3\n1 2 5\n2 1 3\n1 2 0"));
+        }
+        @Test public void test9()throws Exception{
+            assertEquals("8\n3",run("4 5\n5 1 9 2\n1 3 7\n1 3 3\n1 1 8\n2 1 4\n2 2 3"));
+        }
+        @Test public void test10()throws Exception{
+            assertEquals("1000000000\n999999999\n1000000000\n1000000000",run("6 6\n1000000000 999999999 0 1000000000 500000000 1000000000\n2 1 6\n1 1 0\n2 1 3\n1 2 1000000000\n2 1 3\n2 3 5"));
+        }
+    }
+}
