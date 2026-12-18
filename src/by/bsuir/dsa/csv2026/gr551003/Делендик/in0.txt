@@ -1,0 +1,11 @@
+The first line contains two integers N and Q — the number of nodes in the tree and the number of commands.
+
+The second line contains N integers a1, a2, ..., aN — the initial brightness values of the nodes.
+
+Each of the next N-1 lines contains two integers u and v, meaning that node u is the direct parent of node v.
+
+Each of the next Q lines contains a command in one of the following formats:
+
+1 v x — assign brightness x to node v and all its descendants.
+
+2 v — calculate the sum of brightness values in the subtree rooted at node v.
