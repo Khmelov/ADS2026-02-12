@@ -10,6 +10,7 @@ import java.nio.file.Path;
 import java.util.ArrayList;
 import java.util.List;
 
+// Проверка сканеров исходников A, B и C.
 @SuppressWarnings("NewClassNamingConvention")
 public class Test_Part2_Lesson15Test extends HomeWork {
 

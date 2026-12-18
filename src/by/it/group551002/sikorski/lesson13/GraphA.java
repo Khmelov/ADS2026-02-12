@@ -10,6 +10,9 @@ import java.util.TreeSet;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
+/**
+ * Задание A: топологическая сортировка ориентированного графа (алгоритм Кана).
+ */
 public class GraphA {
 
     private static final Pattern EDGE = Pattern.compile("([^\\s,]+)\\s*->\\s*([^\\s,]+)");
