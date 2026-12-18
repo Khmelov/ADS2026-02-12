@@ -1,0 +1,16 @@
+5 15
+size 5
+max
+count
+join 5 4
+same 4 5
+size 4
+join 3 5
+size 3
+max
+count
+join 2 3
+join 1 2
+max
+size 1
+count
