@@ -32,7 +32,6 @@ public class SourceScannerC {
                     if (content.contains("@Test") || content.contains("org.junit.Test"))
                         return FileVisitResult.CONTINUE;
 
-                    // 1. package/import без regex-split
                     StringBuilder sb = new StringBuilder(content.length());
                     int pos = 0, len = content.length();
                     while (pos <= len) {
@@ -45,7 +44,6 @@ public class SourceScannerC {
                         pos = nl + 1;
                     }
 
-                    // 2-4. комментарии + нормализация <33 -> пробел + trim, за 1 проход по char[]
                     char[] norm = normalize(removeComments(sb.toString().toCharArray()));
                     int s = 0, e = norm.length - 1;
                     while (s <= e && norm[s] == ' ') s++;
@@ -87,9 +85,6 @@ public class SourceScannerC {
         });
     }
 
-    /**
-     * Заменяет последовательности <33 на один пробел.
-     */
     private static char[] normalize(char[] in) {
         char[] out = new char[in.length];
         int w = 0;
@@ -132,25 +127,17 @@ public class SourceScannerC {
         return r.toString().toCharArray();
     }
 
-    /**
-     * Banded Levenshtein. Сложность O(n * maxEdits).
-     * Граничные ячейки полосы подделываются за O(1) на строку —
-     * никаких O(m)-циклов fill.
-     */
     private static int levenshteinBanded(char[] a, char[] b, int k) {
         int n = a.length, m = b.length;
         if (Math.abs(n - m) >= k) return k;
 
         int[] prev = new int[m + 1];
         int[] curr = new int[m + 1];
-        // строка i=0: d(0,j)=j, всё >=k обрезаем до k (точные значения там не нужны)
         for (int j = 0; j <= m; j++) prev[j] = Math.min(j, k);
 
         for (int i = 1; i <= n; i++) {
             int jMin = Math.max(1, i - k + 1);
             int jMax = Math.min(m, i + k - 1);
-
-            // левый край текущей строки (нужен как curr[j-1] при j=jMin)
             if (jMin > 1) curr[jMin - 1] = k;
             else curr[0] = Math.min(i, k);
 
@@ -162,10 +149,7 @@ public class SourceScannerC {
                 curr[j] = v;
                 if (v < minInRow) minInRow = v;
             }
-
-            // правый край станет prev[jMax] следующей строки (d(i-1, jMax) >= k)
             if (jMax < m) curr[jMax + 1] = k;
-
             if (minInRow >= k) return k;
             int[] t = prev;
             prev = curr;
