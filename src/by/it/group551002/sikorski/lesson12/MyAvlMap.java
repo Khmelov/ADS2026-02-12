@@ -13,7 +13,7 @@ import java.util.Set;
  * Балансировка выполняется после каждой вставки и удаления,
  * поэтому высота дерева остаётся O(log n).
  */
-public class MyAvlMap implements Map<Integer, String> {
+public class    MyAvlMap implements Map<Integer, String> {
 
     private static class Node {
         Integer key;

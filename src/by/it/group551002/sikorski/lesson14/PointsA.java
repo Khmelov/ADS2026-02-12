@@ -1,5 +1,5 @@
 package by.it.group551002.sikorski.lesson14;
-
+//кластеризация точек
 import java.io.BufferedReader;
 import java.io.InputStreamReader;
 import java.util.Arrays;
