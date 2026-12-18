@@ -1,0 +1,27 @@
+summer brings hot sun
+page
+snow melts into cold water
+page
+sun shines on hot sand
+page
+cold wind blows from north
+page
+hot fire burns bright
+page
+water flows down green hill
+query
+cold
+page
+hot
+query
+cold snow
+query
+hot sun
+query
+water cold
+query
+wind fire
+query
+north south
+query
+green hill water
