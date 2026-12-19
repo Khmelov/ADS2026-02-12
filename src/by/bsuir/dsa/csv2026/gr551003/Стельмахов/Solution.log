@@ -1,0 +1,14 @@
+Файл: /Users/akhmelev/IdeaProjects/ADS2026-02-12/src/by/bsuir/dsa/csv2026/gr551003/Стельмахов/Solution.java
+
+стр. 107: class, interface, enum, or record expected
+стр. 109: class, interface, enum, or record expected
+стр. 110: class, interface, enum, or record expected
+стр. 111: class, interface, enum, or record expected
+стр. 112: class, interface, enum, or record expected…
+
+
+Ошибка компиляции
+
+1. Был переименован в Solution.txt
+2. Для анализа и устранения ошибки переименуйте обратно в Solution.java
+3. Этот файл Solution.log после устранения ошибки нужно удалить
