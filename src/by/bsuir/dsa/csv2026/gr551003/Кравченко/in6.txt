@@ -1,0 +1,7 @@
+6
+PUT 0 a A 5
+PUT 1 b B 4
+PUT 2 c C 3
+CLEAN 5
+GET 5 a
+GET 5 c

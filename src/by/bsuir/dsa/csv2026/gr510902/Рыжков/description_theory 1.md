@@ -1,0 +1,8 @@
+# Bridges in an Undirected Graph
+
+A bridge is an edge whose removal breaks the connectivity of a graph. An edge is not a bridge only when it lies on some cycle (then there is a detour). Checking every edge with a separate traversal is too slow, but all bridges can be found in a single depth-first search.
+
+During a depth-first search, the edges split into tree edges, by which we enter a vertex for the first time, and back edges, which lead to an already visited vertex higher up in the tree. Only a tree edge can be a bridge, because a back edge always lies on a cycle.
+Number the vertices in the order of their first visit and for each vertex remember the earliest number reachable from its subtree: go down along tree edges and climb up using one back edge. The edge from a parent to a child is a bridge if this number for the child is strictly greater than the number of the parent: then the subtree of the child cannot reach anything above it, and it is connected to the rest of the graph only by this edge. If the numbers are equal, the back edge leads exactly to the parent, a cycle exists, and the edge is not a bridge.
+
+To handle multiple passages correctly, skip only the edge by which we entered a vertex, identifying it by the edge index and not by the vertex. Then a second parallel passage is treated as a back edge, and neither of the two becomes a bridge. The graph may be disconnected, so the search is started from every unvisited vertex. Every vertex and every edge is processed once, so the running time and memory are linear.

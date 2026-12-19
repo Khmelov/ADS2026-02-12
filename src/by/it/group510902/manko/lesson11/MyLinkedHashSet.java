@@ -33,7 +33,6 @@ public class MyLinkedHashSet<E> implements Set<E> {
     private Node<E> head; // first in insertion order
     private Node<E> tail; // last in insertion order
 
-    @SuppressWarnings("unchecked")
     public MyLinkedHashSet() {
         table = (Node<E>[]) new Node[capacity];
     }
