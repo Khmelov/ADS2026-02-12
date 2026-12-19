@@ -1,0 +1,6 @@
+2
+/users/{id}
+/users/admin
+2
+/users/admin
+/users/42

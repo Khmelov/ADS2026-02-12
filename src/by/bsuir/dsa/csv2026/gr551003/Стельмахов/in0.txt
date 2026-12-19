@@ -1,0 +1,11 @@
+100 10
+ADD cache-a 10
+ADD cache-b 60
+ADD cache-a 85
+LOAD cache-a
+LOAD cache-b
+OWNER 70
+OWNER 95
+DEL 60
+LOAD cache-a
+OWNER 40
