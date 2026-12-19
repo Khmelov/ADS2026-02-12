@@ -13,7 +13,7 @@ public class StatesHanoiTowerC {
         Scanner scanner = new Scanner(System.in);
         int n = scanner.nextInt();
 
-        int totalMoves = (1 << n) - 1; //общее колчиство шагов 2^𝑛 - 1
+        int totalMoves = (1 << n) - 1;
         parent = new int[totalMoves];
         size = new int[totalMoves];
         for (int i = 0; i < totalMoves; i++) {
@@ -21,12 +21,12 @@ public class StatesHanoiTowerC {
             size[i] = 1;
         }
 
-        rodCount = new int[3]; //массив количества колец на каждом столбе
+        rodCount = new int[3];
         rodCount[0] = n;
 
-        firstMove = new int[n + 1]; //вспомогательный массив
+        firstMove = new int[n + 1];
         for (int i = 0; i <= n; i++) {
-            firstMove[i] = -1; //если впервые такая высота на столбце
+            firstMove[i] = -1;
         }
 
         moveIndex = 0;
@@ -63,10 +63,10 @@ public class StatesHanoiTowerC {
             return;
         }
         hanoi(n - 1, from, aux, to);
-        rodCount[from]--; //обновление высот
+        rodCount[from]--;
         rodCount[to]++;
 
-        int max = rodCount[0]; //нахождение ч-ла элементов на самом высоком кольлце
+        int max = rodCount[0];
         if (rodCount[1] > max) {
             max = rodCount[1];
         }
@@ -74,11 +74,11 @@ public class StatesHanoiTowerC {
             max = rodCount[2];
         }
 
-        int index = moveIndex++; //номер столбика который осуществляет ход
+        int index = moveIndex++;
         if (firstMove[max] == -1) {
-            firstMove[max] = index; //представитель группы
+            firstMove[max] = index;
         } else {
-            union(index, firstMove[max]);// или добавляем в группу
+            union(index, firstMove[max]);
         }
 
         hanoi(n - 1, aux, to, from);
