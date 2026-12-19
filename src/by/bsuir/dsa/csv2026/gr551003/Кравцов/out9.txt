@@ -1,0 +1,10 @@
+/api/v1/users/{id}
+/api/v1/users/me
+/api/v1/users/me/orders
+/api/v1/orders
+/api/v1/orders/{id}
+/api/v1/orders/{id}/items
+/api/v1/*
+/api/*
+/*
+/*
