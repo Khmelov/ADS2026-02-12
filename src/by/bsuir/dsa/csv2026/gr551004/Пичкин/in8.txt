@@ -1,0 +1,9 @@
+8
+sun
+moon
+star
+planet
+comet
+galaxy
+space
+earth

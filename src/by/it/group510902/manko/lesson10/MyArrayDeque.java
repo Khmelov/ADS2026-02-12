@@ -14,8 +14,8 @@ public class MyArrayDeque<E> implements Deque<E> {
     private E[] elements = (E[]) new Object[10];
     private int size = 0, capacity = 10;
 
-    private int head = 0; // index of first element
-    private int tail = 0; // index where next element will be added at the end
+    private int head = 0;
+    private int tail = 0;
 
     private void ensureCapacity(int newSize) {
         if (newSize <= capacity) {
