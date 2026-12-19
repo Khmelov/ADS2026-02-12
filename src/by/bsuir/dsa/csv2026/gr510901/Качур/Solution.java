@@ -1,16 +1,18 @@
 package by.bsuir.dsa.csv2026.gr510901.Качур;
 
-import static org.junit.Assert.assertEquals;
+import org.junit.Test;
 
+import java.io.BufferedReader;
 import java.io.ByteArrayInputStream;
 import java.io.ByteArrayOutputStream;
-import java.io.BufferedReader;
 import java.io.IOException;
 import java.io.InputStream;
 import java.io.InputStreamReader;
 import java.io.PrintStream;
+import java.nio.charset.StandardCharsets;
 import java.util.StringTokenizer;
-import org.junit.Test;
+
+import static org.junit.Assert.assertEquals;
 
 public class Solution {
 
@@ -79,52 +81,52 @@ public class Solution {
     }
 
     public static void main(String[] args) throws IOException {
-        BufferedReader br = new BufferedReader(new InputStreamReader(System.in));
-        StringTokenizer st = new StringTokenizer("");
+        BufferedReader br = new BufferedReader(new InputStreamReader(System.in, StandardCharsets.UTF_8));
+        StringTokenizer[] stHolder = new StringTokenizer[1];
 
-        int n = nextInt(br, st);
+        int n = nextInt(br, stHolder);
         if (n == -1) {
             return;
         }
-        int k = nextInt(br, st);
+        int k = nextInt(br, stHolder);
 
         long[] a = new long[n];
         for (int i = 0; i < n; i++) {
-            a[i] = nextLong(br, st);
+            a[i] = nextLong(br, stHolder);
         }
 
         System.out.println(solve(n, k, a));
     }
 
-    private static String nextToken(BufferedReader br, StringTokenizer st) throws IOException {
-        while (!st.hasMoreTokens()) {
+    private static String nextToken(BufferedReader br, StringTokenizer[] stHolder) throws IOException {
+        while (stHolder[0] == null || !stHolder[0].hasMoreTokens()) {
             String line = br.readLine();
             if (line == null) {
                 return null;
             }
-            st.setTokenizer(new StringTokenizer(line));
+            stHolder[0] = new StringTokenizer(line);
         }
-        return st.nextToken();
+        return stHolder[0].nextToken();
     }
 
-    private static int nextInt(BufferedReader br, StringTokenizer st) throws IOException {
-        String tok = nextToken(br, st);
+    private static int nextInt(BufferedReader br, StringTokenizer[] stHolder) throws IOException {
+        String tok = nextToken(br, stHolder);
         return tok == null ? -1 : Integer.parseInt(tok);
     }
 
-    private static long nextLong(BufferedReader br, StringTokenizer st) throws IOException {
-        String tok = nextToken(br, st);
+    private static long nextLong(BufferedReader br, StringTokenizer[] stHolder) throws IOException {
+        String tok = nextToken(br, stHolder);
         return tok == null ? 0L : Long.parseLong(tok);
     }
 
-    private String run(String input) throws Exception {
-        ByteArrayInputStream in = new ByteArrayInputStream(input.getBytes());
+    private static String run(String input) throws Exception {
+        ByteArrayInputStream in = new ByteArrayInputStream(input.getBytes(StandardCharsets.UTF_8));
         ByteArrayOutputStream out = new ByteArrayOutputStream();
 
         InputStream oldIn = System.in;
         PrintStream oldOut = System.out;
         System.setIn(in);
-        System.setOut(new PrintStream(out));
+        System.setOut(new PrintStream(out, true, StandardCharsets.UTF_8));
 
         try {
             main(new String[0]);
@@ -133,7 +135,7 @@ public class Solution {
             System.setOut(oldOut);
         }
 
-        return out.toString().trim().replace("\r\n", "\n");
+        return out.toString(StandardCharsets.UTF_8).trim().replace("\r\n", "\n");
     }
 
     @Test(timeout = 5000)
@@ -184,8 +186,8 @@ public class Solution {
     @Test(timeout = 5000)
     public void testExample10() throws Exception {
         assertEquals(
-            "5000000000",
-            run("25 5 1000000000 1000000000 1000000000 1000000000 1000000000 1000000000 1000000000 1000000000 1000000000 1000000000 1000000000 1000000000 1000000000 1000000000 1000000000 1000000000 1000000000 1000000000 1000000000 1000000000 1000000000 1000000000 1000000000 1000000000 1000000000")
+                "5000000000",
+                run("25 5 1000000000 1000000000 1000000000 1000000000 1000000000 1000000000 1000000000 1000000000 1000000000 1000000000 1000000000 1000000000 1000000000 1000000000 1000000000 1000000000 1000000000 1000000000 1000000000 1000000000 1000000000 1000000000 1000000000 1000000000 1000000000")
         );
     }
 }
