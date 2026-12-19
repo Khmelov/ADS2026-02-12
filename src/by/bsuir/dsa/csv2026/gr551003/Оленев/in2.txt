@@ -1,0 +1,7 @@
+3 6
+join 1 2
+count
+size 1
+same 1 2
+max
+same 1 3
