@@ -1,0 +1,15 @@
+6
+/api/users/{id}
+/api/users/{id}/orders
+/api/users/me
+/api/users/me/orders
+/api/orders
+/api/orders/*
+7
+/api/users/42
+/api/users/me
+/api/users/me/orders
+/api/orders
+/api/orders/123
+/api/orders/123/detail
+/api/admin
