@@ -16,6 +16,7 @@ public class PointsA {
         double[] x = new double[n];
         double[] y = new double[n];
         double[] z = new double[n];
+
         for (int i = 0; i < n; i++) {
             x[i] = scanner.nextDouble();
             y[i] = scanner.nextDouble();
@@ -46,12 +47,13 @@ public class PointsA {
             componentSize[find(i)]++;
         }
 
-        int clusters = 0;
+        int clusters = 0; // подсчет количества групп
         for (int i = 0; i < n; i++) {
             if (componentSize[i] > 0) {
                 clusters++;
             }
         }
+
         Integer[] result = new Integer[clusters];
         int k = 0;
         for (int i = 0; i < n; i++) {
@@ -76,7 +78,7 @@ public class PointsA {
         while (parent[root] != root) {
             root = parent[root];
         }
-        while (parent[v] != root) {
+        while (parent[v] != root) { //переподвешиваение всех узлов на пути к корню к самому корню
             int next = parent[v];
             parent[v] = root;
             v = next;

@@ -48,7 +48,7 @@ public class SitesB {
         }
 
         int[] componentSize = new int[n];
-        for (int i = 0; i < n; i++) {
+        for (int i = 0; i < n; i++) { // для элемента с индексом корня подсчитываем число элементов в кластере (в остальных 0)
             componentSize[find(i)]++;
         }
 
