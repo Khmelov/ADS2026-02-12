@@ -1,0 +1,6 @@
+5
+ADD 1 10 5
+ADD 2 9 5
+TOP
+DEL 1
+TOP
