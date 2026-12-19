@@ -1,0 +1,5 @@
+2
+/users/{id}
+/users/{id}/orders
+1
+/orders/42
