@@ -31,14 +31,11 @@ public class MyTreeSet<E> implements Set<E> {
         return ((Comparable<? super E>) a).compareTo(b);
     }
 
-    // Binary search: returns index of element if found, otherwise
-    // returns -(insertionPoint + 1) (same convention as Arrays.binarySearch).
     private int binarySearch(Object o) {
         int low = 0;
         int high = size - 1;
         while (low <= high) {
             int mid = (low + high) >>> 1;
-            @SuppressWarnings("unchecked")
             int cmp = ((Comparable<? super E>) o).compareTo(elements[mid]);
             if (cmp < 0) {
                 high = mid - 1;
