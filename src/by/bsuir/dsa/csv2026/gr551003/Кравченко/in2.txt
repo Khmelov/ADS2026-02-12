@@ -1,0 +1,6 @@
+5
+PUT 10 k value 5
+GET 14 k
+GET 15 k
+CLEAN 15
+GET 15 k
