@@ -1,0 +1,166 @@
+package by.bsuir.dsa.csv2026.gr551001.Акинчиц;
+
+import org.junit.Test;
+import java.io.*;
+import java.util.*;
+import static org.junit.Assert.assertEquals;
+
+public class Solution {
+  public static void main(String[] args) {
+    Scanner sc = new Scanner(System.in);
+    if (!sc.hasNextInt()) return;
+    int n = sc.nextInt();
+    long m = sc.nextLong();
+    long[][] cost = new long[n][2];
+    int[][] gain = new int[n][2];
+    for (int i = 0; i < n; i++) {
+      for (int t = 0; t < 2; t++) {
+        cost[i][t] = sc.nextLong();
+        gain[i][t] = sc.nextInt();
+      }
+    }
+    System.out.println(solve(n, m, cost, gain));
+  }
+
+  static int solve(int n, long m, long[][] cost, int[][] gain) {
+    int maxGain = 0;
+    for (int i = 0; i < n; i++) maxGain += Math.max(gain[i][0], gain[i][1]);
+    long INF = Long.MAX_VALUE / 4;
+    long[] dp = new long[maxGain + 1];
+    Arrays.fill(dp, INF);
+    dp[0] = 0;
+    int curMax = 0;
+    for (int i = 0; i < n; i++) {
+      for (int g = curMax; g >= 0; g--) {
+        if (dp[g] == INF) continue;
+        for (int t = 0; t < 2; t++) {
+          int ng = g + gain[i][t];
+          long nc = dp[g] + cost[i][t];
+          if (nc <= m && nc < dp[ng]) dp[ng] = nc;
+        }
+      }
+      curMax += Math.max(gain[i][0], gain[i][1]);
+    }
+    for (int g = maxGain; g >= 0; g--) if (dp[g] <= m) return g;
+    return 0;
+  }
+
+  private String run(String input) {
+    ByteArrayInputStream in = new ByteArrayInputStream(input.getBytes());
+    ByteArrayOutputStream out = new ByteArrayOutputStream();
+    InputStream oldIn = System.in;
+    PrintStream oldOut = System.out;
+    System.setIn(in);
+    System.setOut(new PrintStream(out));
+    try { main(new String[0]); } finally { System.setIn(oldIn); System.setOut(oldOut); }
+    return out.toString().trim().replace("\r\n", "\n");
+  }
+
+  @Test public void t01() {
+    assertEquals("28", run("""
+3 10
+6 18 10 24
+5 14 5 14
+5 14 5 14
+"""));
+  }
+
+  @Test public void t02() {
+    assertEquals("7", run("""
+1 0
+0 7 5 40
+"""));
+  }
+
+  @Test public void t03() {
+    assertEquals("0", run("""
+2 4
+5 20 10 40
+6 15 8 30
+"""));
+  }
+
+  @Test public void t04() {
+    assertEquals("65", run("""
+3 100
+40 35 80 20
+60 10 30 25
+0 0 0 5
+"""));
+  }
+
+  @Test public void t05() {
+    assertEquals("49", run("""
+4 3000000000
+1000000000 10 1000000000 15
+900000000 12 1000000000 18
+800000000 11 1000000000 16
+700000000 9 1000000000 14
+"""));
+  }
+
+  @Test public void t06() {
+    assertEquals("124", run("""
+8 220
+30 17 50 28
+30 17 50 28
+30 17 50 28
+30 17 50 28
+30 17 50 28
+30 17 50 28
+30 17 50 28
+30 17 50 28
+"""));
+  }
+
+  @Test public void t07() {
+    assertEquals("165", run("""
+10 420
+60 24 100 39
+61 24 100 39
+62 24 100 39
+60 24 100 39
+61 24 100 39
+62 24 100 39
+60 24 100 39
+61 24 100 39
+62 24 100 39
+60 24 100 39
+"""));
+  }
+
+  @Test public void t08() {
+    assertEquals("173", run("""
+10 350
+19 23 32 34
+22 1 49 16
+42 20 90 25
+40 2 86 3
+39 23 72 23
+20 6 53 9
+24 23 47 24
+32 1 33 7
+16 14 65 28
+25 16 66 19
+"""));
+  }
+
+  @Test public void t09() {
+    assertEquals("380", run("""
+14 920
+50 25 100 40
+52 25 100 40
+54 25 100 40
+56 25 100 40
+58 25 100 40
+60 25 100 40
+62 25 100 40
+64 25 100 40
+66 25 100 40
+68 25 100 40
+70 25 100 40
+72 25 100 40
+74 25 100 40
+76 25 100 40
+"""));
+  }
