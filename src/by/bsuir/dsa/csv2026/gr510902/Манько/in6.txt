@@ -1,0 +1,46 @@
+15 30
+daebccae
+de
+ccdbaaaee
+adadbcbe
+adeadcae
+cbadbdba
+ebbccea
+cbaddebada
+acc
+bbadee
+eeaececebd
+bcbe
+eec
+a
+dccbedac
+1 0 a
+2 0
+3 1 c
+1 0 a
+1 1 b
+3 0 d
+2 0
+3 0 b
+3 0 d
+2 0
+2 0
+1 0 c
+2 0
+1 0 c
+2 0
+1 0 a
+2 0
+1 0 a
+2 0
+2 0
+1 0 d
+2 0
+1 0 e
+2 0
+1 0 c
+1 0 e
+3 0 b
+1 1 b
+1 0 c
+2 0

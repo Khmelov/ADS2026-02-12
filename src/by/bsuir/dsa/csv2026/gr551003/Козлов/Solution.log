@@ -1,0 +1,18 @@
+Файл: /Users/akhmelev/IdeaProjects/ADS2026-02-12/src/by/bsuir/dsa/csv2026/gr551003/Козлов/Solution.java
+
+стр. 3: package org.junit.jupiter.api does not exist
+стр. 13: package org.junit.jupiter.api does not exist
+стр. 13: static import only from classes and interfaces
+стр. 64: cannot find symbol
+  symbol:   class Test
+  location: class by.bsuir.dsa.csv2026.gr551003.Козлов.Solution
+стр. 80: cannot find symbol
+  symbol:   method assertEquals(int,int,java.lang.String)
+  location: class by.bsuir.dsa.csv2026.gr551003.Козлов.Solution
+
+
+Ошибка компиляции
+
+1. Был переименован в Solution.txt
+2. Для анализа и устранения ошибки переименуйте обратно в Solution.java
+3. Этот файл Solution.log после устранения ошибки нужно удалить
