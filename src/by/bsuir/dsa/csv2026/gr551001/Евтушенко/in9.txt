@@ -1,0 +1,36 @@
+page
+copper kettle boils on stove
+page
+silver spoon rests on plate
+page
+copper pot simmers on stove
+page
+silver fork lies beside plate
+page
+stove burns dry wood
+page
+plate holds ripe fruit
+page
+wood table stands by stove
+page
+fruit basket sits on table
+page
+kettle whistle sounds at noon
+query
+copper
+page
+stove
+query
+copper stove
+query
+silver plate
+query
+wood stove
+query
+fruit table
+query
+kettle noon
+query
+copper silver
+query
+boils simmers
