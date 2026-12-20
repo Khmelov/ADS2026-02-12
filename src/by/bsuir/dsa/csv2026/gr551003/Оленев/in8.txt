@@ -1,0 +1,13 @@
+7 12
+join 1 2
+join 2 3
+join 3 4
+join 4 5
+join 5 6
+join 6 7
+size 1
+size 7
+max
+count
+same 1 7
+same 3 5
