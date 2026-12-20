@@ -1,11 +1,17 @@
 package by.bsuir.dsa.csv2026.gr510902.Шуст;
 
+import org.junit.Test;
+
 import java.io.BufferedInputStream;
 import java.io.ByteArrayInputStream;
+import java.io.ByteArrayOutputStream;
 import java.io.IOException;
 import java.io.InputStream;
+import java.io.PrintStream;
 import java.nio.charset.StandardCharsets;
 import java.util.Arrays;
+
+import static org.junit.Assert.assertEquals;
 
 public class Solution {
 
@@ -171,114 +177,234 @@ public class Solution {
         return out.toString();
     }
 
-    private static final String[] TESTS = {
-            // Test 1
-            "5 5 5 10\n" +
-            "4 5 3 6 2\n" +
-            "1 2\n" +
-            "2 3\n" +
-            "3 4\n" +
-            "4 5\n" +
-            "2 3\n" +
-            "2 3 2 5 1",
-
-            // Test 2
-            "2 1 1 5\n" +
-            "3 5\n" +
-            "1 2\n" +
-            "1",
-
-            // Test 3
-            "2 1 1 6\n" +
-            "5 5\n" +
-            "1 2\n" +
-            "1",
-
-            // Test 4
-            "5 4 4 3000000000\n" +
-            "1000000000 1000000000 1000000000 1000000000 1000000000\n" +
-            "1 2\n" +
-            "2 3\n" +
-            "3 4\n" +
-            "4 5\n" +
-            "1 4 2 3",
-
-            // Test 5
-            "6 3 3 50\n" +
-            "10 20 30 15 15 55\n" +
-            "1 2\n" +
-            "2 3\n" +
-            "4 5\n" +
-            "1 2 3",
-
-            // Test 6
-            "4 3 3 1000000000000000\n" +
-            "1000000000 1000000000 1000000000 1000000000\n" +
-            "1 2\n" +
-            "2 3\n" +
-            "3 4\n" +
-            "2 1 3",
-
-            // Test 7
-            "4 6 6 1\n" +
-            "10 20 30 40\n" +
-            "1 2\n" +
-            "1 2\n" +
-            "2 3\n" +
-            "3 4\n" +
-            "4 1\n" +
-            "1 3\n" +
-            "1 5 6 2 3 4",
-
-            // Test 8
-            "4 3 7 15\n" +
-            "10 10 10 10\n" +
-            "1 2\n" +
-            "2 3\n" +
-            "3 4\n" +
-            "2 2 1 2 1 3 3",
-
-            // Test 9
-            "7 6 4 25\n" +
-            "10 8 7 6 5 4 3\n" +
-            "1 2\n" +
-            "1 3\n" +
-            "1 4\n" +
-            "1 5\n" +
-            "1 6\n" +
-            "1 7\n" +
-            "1 2 3 4",
-
-            // Test 10
-            "10 9 9 1500000000\n" +
-            "400000000 500000000 600000000 200000000 300000000 900000000 800000000 100000000 700000000 1000000000\n" +
-            "1 2\n" +
-            "2 3\n" +
-            "3 4\n" +
-            "4 5\n" +
-            "5 6\n" +
-            "6 7\n" +
-            "7 8\n" +
-            "8 9\n" +
-            "9 10\n" +
-            "5 7 3 8 6 2 9 1 4"
-    };
-
     public static void main(String[] args) throws IOException {
-        StringBuilder result = new StringBuilder();
+        System.out.print(solve(System.in));
+    }
 
-        for (int i = 0; i < TESTS.length; i++) {
-            String input = TESTS[i];
-            String output = solve(new ByteArrayInputStream(input.getBytes(StandardCharsets.UTF_8)));
+    private String run(String input) throws Exception {
+        ByteArrayInputStream in = new ByteArrayInputStream(input.getBytes(StandardCharsets.UTF_8));
+        ByteArrayOutputStream out = new ByteArrayOutputStream();
 
-            result.append("Test ").append(i + 1).append('\n');
-            result.append("Input:\n").append(input).append('\n');
-            result.append("Output:\n").append(output);
-            if (i + 1 < TESTS.length) {
-                result.append('\n');
-            }
+        InputStream oldIn = System.in;
+        PrintStream oldOut = System.out;
+        System.setIn(in);
+        System.setOut(new PrintStream(out, false, StandardCharsets.UTF_8));
+
+        try {
+            main(new String[0]);
+        } finally {
+            System.setIn(oldIn);
+            System.setOut(oldOut);
         }
 
-        System.out.print(result);
+        return out.toString(StandardCharsets.UTF_8).trim().replace("\r\n", "\n");
+    }
+
+    @Test(timeout = 5000)
+    public void testExample1() throws Exception {
+        String input = """
+                5 5 5 10
+                4 5 3 6 2
+                1 2
+                2 3
+                3 4
+                4 5
+                2 3
+                2 3 2 5 1
+                """;
+        String expected = """
+                20
+                12
+                12
+                -1
+                -1
+                """;
+
+        assertEquals(expected.trim(), run(input));
+    }
+
+    @Test(timeout = 5000)
+    public void testExample2() throws Exception {
+        String input = """
+                2 1 1 5
+                3 5
+                1 2
+                1
+                """;
+
+        assertEquals("5", run(input));
+    }
+
+    @Test(timeout = 5000)
+    public void testExample3() throws Exception {
+        String input = """
+                2 1 1 6
+                5 5
+                1 2
+                1
+                """;
+
+        assertEquals("-1", run(input));
+    }
+
+    @Test(timeout = 5000)
+    public void testExample4() throws Exception {
+        String input = """
+                5 4 4 3000000000
+                1000000000 1000000000 1000000000 1000000000 1000000000
+                1 2
+                2 3
+                3 4
+                4 5
+                1 4 2 3
+                """;
+        String expected = """
+                4000000000
+                3000000000
+                -1
+                -1
+                """;
+
+        assertEquals(expected.trim(), run(input));
+    }
+
+    @Test(timeout = 5000)
+    public void testExample5() throws Exception {
+        String input = """
+                6 3 3 50
+                10 20 30 15 15 55
+                1 2
+                2 3
+                4 5
+                1 2 3
+                """;
+        String expected = """
+                55
+                55
+                55
+                """;
+
+        assertEquals(expected.trim(), run(input));
+    }
+
+    @Test(timeout = 5000)
+    public void testExample6() throws Exception {
+        String input = """
+                4 3 3 1000000000000000
+                1000000000 1000000000 1000000000 1000000000
+                1 2
+                2 3
+                3 4
+                2 1 3
+                """;
+        String expected = """
+                -1
+                -1
+                -1
+                """;
+
+        assertEquals(expected.trim(), run(input));
+    }
+
+    @Test(timeout = 5000)
+    public void testExample7() throws Exception {
+        String input = """
+                4 6 6 1
+                10 20 30 40
+                1 2
+                1 2
+                2 3
+                3 4
+                4 1
+                1 3
+                1 5 6 2 3 4
+                """;
+        String expected = """
+                100
+                100
+                100
+                90
+                70
+                40
+                """;
+
+        assertEquals(expected.trim(), run(input));
+    }
+
+    @Test(timeout = 5000)
+    public void testExample8() throws Exception {
+        String input = """
+                4 3 7 15
+                10 10 10 10
+                1 2
+                2 3
+                3 4
+                2 2 1 2 1 3 3
+                """;
+        String expected = """
+                20
+                20
+                20
+                20
+                20
+                -1
+                -1
+                """;
+
+        assertEquals(expected.trim(), run(input));
+    }
+
+    @Test(timeout = 5000)
+    public void testExample9() throws Exception {
+        String input = """
+                7 6 4 25
+                10 8 7 6 5 4 3
+                1 2
+                1 3
+                1 4
+                1 5
+                1 6
+                1 7
+                1 2 3 4
+                """;
+        String expected = """
+                35
+                28
+                -1
+                -1
+                """;
+
+        assertEquals(expected.trim(), run(input));
+    }
+
+    @Test(timeout = 5000)
+    public void testExample10() throws Exception {
+        String input = """
+                10 9 9 1500000000
+                400000000 500000000 600000000 200000000 300000000 900000000 800000000 100000000 700000000 1000000000
+                1 2
+                2 3
+                3 4
+                4 5
+                5 6
+                6 7
+                7 8
+                8 9
+                9 10
+                5 7 3 8 6 2 9 1 4
+                """;
+        String expected = """
+                3500000000
+                2000000000
+                1800000000
+                1700000000
+                1700000000
+                1700000000
+                -1
+                -1
+                -1
+                """;
+
+        assertEquals(expected.trim(), run(input));
     }
 }
