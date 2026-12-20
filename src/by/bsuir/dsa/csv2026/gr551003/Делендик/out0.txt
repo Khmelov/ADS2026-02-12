@@ -1,0 +1,5 @@
+For each command of type 2, output one integer — the sum of brightness values of all nodes in the subtree rooted at node v.
+
+Each answer must be printed on a separate line.
+
+If there are no commands of type 2, the output is empty.
