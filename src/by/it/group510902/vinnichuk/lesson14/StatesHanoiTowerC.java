@@ -49,7 +49,7 @@ public class StatesHanoiTowerC {
         }
 
         //массив: индекс ячейки=высота
-        //внутрь записывается номер шага, где послдений раз была эта высота
+        //внутрь записывается номер шага, где последний раз была эта высота
         int[] lastSeenStepWithHeight = new int[n + 1];
         for (int i = 0; i <= n; i++) {
             lastSeenStepWithHeight[i] = -1;
@@ -59,7 +59,7 @@ public class StatesHanoiTowerC {
         for (int i = 0; i < totalSteps; i++) {
             //рекордная высота на каждом шаге
             int h = maxHeights[i];
-            //встречали ли ее уже? да-объедини эти шаги
+            //встречали ли ее уже? да-объединяем эти шаги
             if (lastSeenStepWithHeight[h] != -1) {
                 union(i, lastSeenStepWithHeight[h]);
             }

@@ -1,0 +1,11 @@
+6 4
+b-root 100
+b-leaf 400
+a-root 300
+a-mid 150
+a-leaf 100
+c-single 520
+b-root -> b-leaf
+a-root -> a-mid
+a-mid -> a-leaf
+c-single -> b-leaf
