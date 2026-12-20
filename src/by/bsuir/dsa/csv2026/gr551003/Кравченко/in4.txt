@@ -1,0 +1,5 @@
+4
+PUT 1 k first 4
+PUT 2 k second 3
+CLEAN 5
+GET 5 k
