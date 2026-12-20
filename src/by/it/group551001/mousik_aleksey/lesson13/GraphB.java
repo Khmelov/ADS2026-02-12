@@ -48,7 +48,7 @@ public class GraphB {
                     return true;
                 }
             } else if (s == 1) {
-                return true; // вернулись в вершину текущего пути, значит есть цикл
+                return true; // есть цикл
             }
         }
         state.put(v, 2);

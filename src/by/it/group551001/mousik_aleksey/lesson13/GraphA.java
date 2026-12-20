@@ -27,7 +27,7 @@ public class GraphA {
             }
         }
 
-        // Алгоритм Кана; PriorityQueue<String> всегда отдаёт лексикографически наименьшую вершину
+        // Алгоритм Кана;
         PriorityQueue<String> queue = new PriorityQueue<>();
         for (Map.Entry<String, Integer> e : inDegree.entrySet()) {
             if (e.getValue() == 0) {
