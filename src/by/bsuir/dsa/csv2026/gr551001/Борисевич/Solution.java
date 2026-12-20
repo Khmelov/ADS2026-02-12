@@ -1,6 +1,55 @@
 package by.bsuir.dsa.csv2026.gr551001.Борисевич;
 
+import java.io.BufferedReader;
+import java.io.IOException;
+import java.io.InputStreamReader;
+import java.util.Arrays;
+import java.util.regex.Matcher;
+import java.util.regex.Pattern;
+
 class Solution {
+
+    public static void main(String[] args) throws IOException {
+        StringBuilder input = new StringBuilder();
+        BufferedReader reader = new BufferedReader(new InputStreamReader(System.in));
+        String line;
+
+        while ((line = reader.readLine()) != null) {
+            input.append(line).append('\n');
+        }
+
+        String samplesText = extractValue(input.toString(),
+                "samples\\s*=\\s*\\[(.*?)\\]", "samples");
+        String sampleRateText = extractValue(input.toString(),
+                "sampleRate\\s*=\\s*(\\d+)", "sampleRate");
+        String cutoffText = extractValue(input.toString(),
+                "cutoffHz\\s*=\\s*([^\\s]+)", "cutoffHz");
+
+        String trimmedSamples = samplesText.trim();
+        if (trimmedSamples.isEmpty()) {
+            throw new IllegalArgumentException("Samples must not be empty");
+        }
+
+        String[] parts = trimmedSamples.split(",");
+        int[] samples = new int[parts.length];
+        for (int i = 0; i < parts.length; i++) {
+            samples[i] = Integer.parseInt(parts[i].trim());
+        }
+
+        int sampleRate = Integer.parseInt(sampleRateText.trim());
+        double cutoffHz = Double.parseDouble(cutoffText.trim());
+
+        int[] result = new Solution().lowPassFilter(samples, sampleRate, cutoffHz);
+        System.out.println(Arrays.toString(result));
+    }
+
+    private static String extractValue(String input, String regex, String name) {
+        Matcher matcher = Pattern.compile(regex, Pattern.DOTALL).matcher(input);
+        if (!matcher.find()) {
+            throw new IllegalArgumentException("Missing input value: " + name);
+        }
+        return matcher.group(1);
+    }
 
     public int[] lowPassFilter(int[] samples, int sampleRate, double cutoffHz) {
 
@@ -9,8 +58,8 @@ class Solution {
         }
 
         if (sampleRate <= 0 ||
-            cutoffHz < 0 ||
-            cutoffHz > sampleRate / 2.0) {
+                cutoffHz < 0 ||
+                cutoffHz > sampleRate) {
             throw new IllegalArgumentException("Invalid parameters");
         }
 
@@ -28,7 +77,7 @@ class Solution {
         for (int k = 0; k < n; k++) {
 
             double frequency =
-                Math.min(k, n - k) * (double) sampleRate / n;
+                    Math.min(k, n - k) * (double) sampleRate / n;
 
             if (frequency > cutoffHz) {
                 real[k] = 0.0;
@@ -45,8 +94,8 @@ class Solution {
             long value = Math.round(real[i]);
 
             result[i] = (int) Math.max(
-                -32768L,
-                Math.min(32767L, value)
+                    -32768L,
+                    Math.min(32767L, value)
             );
         }
 
@@ -54,9 +103,9 @@ class Solution {
     }
 
     private void bluesteinTransform(
-        double[] real,
-        double[] imag,
-        boolean inverse
+            double[] real,
+            double[] imag,
+            boolean inverse
     ) {
 
         int n = real.length;
@@ -108,12 +157,12 @@ class Solution {
         for (int i = 0; i < m; i++) {
 
             double r =
-                aReal[i] * bReal[i] -
-                aImag[i] * bImag[i];
+                    aReal[i] * bReal[i] -
+                            aImag[i] * bImag[i];
 
             double im =
-                aReal[i] * bImag[i] +
-                aImag[i] * bReal[i];
+                    aReal[i] * bImag[i] +
+                            aImag[i] * bReal[i];
 
             aReal[i] = r;
             aImag[i] = im;
@@ -131,10 +180,10 @@ class Solution {
             double sin = Math.sin(angle);
 
             double outReal =
-                aReal[k] * cos - aImag[k] * sin;
+                    aReal[k] * cos - aImag[k] * sin;
 
             double outImag =
-                aReal[k] * sin + aImag[k] * cos;
+                    aReal[k] * sin + aImag[k] * cos;
 
             if (inverse) {
                 outReal /= n;
@@ -147,9 +196,9 @@ class Solution {
     }
 
     private void fftPowerOfTwo(
-        double[] real,
-        double[] imag,
-        boolean inverse
+            double[] real,
+            double[] imag,
+            boolean inverse
     ) {
 
         int n = real.length;
@@ -180,8 +229,8 @@ class Solution {
         for (int length = 2; length <= n; length <<= 1) {
 
             double angle =
-                2.0 * Math.PI / length *
-                (inverse ? 1.0 : -1.0);
+                    2.0 * Math.PI / length *
+                            (inverse ? 1.0 : -1.0);
 
             double wLenReal = Math.cos(angle);
             double wLenImag = Math.sin(angle);
@@ -199,12 +248,12 @@ class Solution {
                     int odd = even + half;
 
                     double oddReal =
-                        real[odd] * wReal -
-                        imag[odd] * wImag;
+                            real[odd] * wReal -
+                                    imag[odd] * wImag;
 
                     double oddImag =
-                        real[odd] * wImag +
-                        imag[odd] * wReal;
+                            real[odd] * wImag +
+                                    imag[odd] * wReal;
 
                     double evenReal = real[even];
                     double evenImag = imag[even];
@@ -216,12 +265,12 @@ class Solution {
                     imag[odd] = evenImag - oddImag;
 
                     double nextWReal =
-                        wReal * wLenReal -
-                        wImag * wLenImag;
+                            wReal * wLenReal -
+                                    wImag * wLenImag;
 
                     wImag =
-                        wReal * wLenImag +
-                        wImag * wLenReal;
+                            wReal * wLenImag +
+                                    wImag * wLenReal;
 
                     wReal = nextWReal;
                 }
