@@ -72,7 +72,6 @@ public class MySplayMap implements NavigableMap<Integer, String> {
                 break;
             }
         }
-        // Сборка дерева обратно
         l.right = t.left;
         r.left = t.right;
         t.left = header.right;
