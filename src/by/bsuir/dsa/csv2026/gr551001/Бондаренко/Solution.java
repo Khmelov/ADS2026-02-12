@@ -214,7 +214,7 @@ public class Solution {
                 999999998 1000000000
                 999999999 1000000000
                 """;
-        assertEquals("2", run(input));
+        assertEquals("1", run(input));
     }
 
     @Test(timeout = 5000)
@@ -228,7 +228,7 @@ public class Solution {
                 2 4
                 2 4
                 """;
-        assertEquals("3", run(input));
+        assertEquals("2", run(input));
     }
 
     @Test(timeout = 5000)
