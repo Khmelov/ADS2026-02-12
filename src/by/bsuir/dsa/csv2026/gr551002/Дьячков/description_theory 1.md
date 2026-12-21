@@ -1,10 +1,4 @@
----
-title: Minimum Spanning Tree
-weight: 2
-authors:
-- Aleksei Dyachkov
-created: 2026
----
+# Minimum Spanning Tree
 
 Let $G = (V, E)$ be an undirected weighted graph with edge weights $w(e)$. A **spanning tree** is a connected acyclic subgraph that contains all vertices. It always has exactly $N - 1$ edges. A **minimum spanning tree** (MST) is a spanning tree with the minimum total edge weight.
 
