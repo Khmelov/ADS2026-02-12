@@ -19,11 +19,7 @@ import java.util.TreeMap;
 public class Solution {
 
     public static void main(String[] args) throws Exception {
-        InputStream stream = Solution.class.getResourceAsStream("dataElevator.txt");
-        if (stream == null) {
-            throw new IllegalStateException("dataElevator.txt not found next to ElevatorDispatcher.class");
-        }
-        System.out.println(new Solution().totalWaitingTime(stream));
+        System.out.println(new Solution().totalWaitingTime(System.in));
     }
 
     /** Обёртка: читает данные и передаёт их в основной метод. */
@@ -106,7 +102,6 @@ public class Solution {
 
     /**
      * Разбор входных данных задачи "Диспетчер лифта".
-     * Вложенный класс: лежит в том же файле, что и ElevatorDispatcher.
      */
     public static final class ElevatorInput {
         public final int N;

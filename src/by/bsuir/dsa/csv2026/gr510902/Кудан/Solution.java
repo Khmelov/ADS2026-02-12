@@ -4,7 +4,7 @@ import java.io.*;
 import java.util.*;
 
 public class Solution {
-  static StreamTokenizer in = new StreamTokenizer(new BufferedReader(new InputStreamReader(System.in)));
+  static StreamTokenizer in;
 
   static long next() throws IOException {
     in.nextToken();
@@ -12,6 +12,7 @@ public class Solution {
   }
 
   public static void main(String[] args) throws IOException {
+    in = new StreamTokenizer(new BufferedReader(new InputStreamReader(System.in)));
     int n = (int) next(), m = (int) next(), D = 100000;
     long[] cap = new long[D + 1];
     cap[0] = next();
