@@ -27,7 +27,7 @@ $$
 f(T+1) - f(T) = N - k > 0
 $$
 
-**Conclusion:** On any interval $(A_k, A_{k+1})$, the function $f(T)$ is strictly increasing.
+**Conclusion:** On any interval $(A_k, A_{k+1})$, the function  $f(T)$ is strictly increasing.
 
 ### Where to Search for the Global Minimum
 

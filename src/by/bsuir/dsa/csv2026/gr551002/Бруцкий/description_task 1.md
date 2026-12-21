@@ -58,7 +58,7 @@ Output a single integer — the optimal timeout value $T$. If multiple values of
 5 15 20
 ```
 
-**Output:**
+**Output:** 
 
 ```text
 1 0
