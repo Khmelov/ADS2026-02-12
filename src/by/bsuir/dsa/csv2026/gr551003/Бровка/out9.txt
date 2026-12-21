@@ -1,0 +1,1 @@
+No solution: Too many events for the specified maximum code length.
