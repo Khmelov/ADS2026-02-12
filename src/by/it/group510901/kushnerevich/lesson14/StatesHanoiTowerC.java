@@ -140,4 +140,4 @@ public class StatesHanoiTowerC {
 
         System.out.println(sb);
     }
-}3
+}
