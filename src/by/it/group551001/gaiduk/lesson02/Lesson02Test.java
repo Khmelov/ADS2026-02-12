@@ -1,8 +1,5 @@
 package by.it.group551001.gaiduk.lesson02;
 
-import by.it.group551001.gaiduk.lesson02.A_VideoRegistrator;
-import by.it.group551001.gaiduk.lesson02.B_Sheduler;
-import by.it.group551001.gaiduk.lesson02.C_GreedyKnapsack;
 import org.junit.Test;
 
 import java.io.InputStream;
@@ -23,7 +20,7 @@ public class Lesson02Test {
 
     @Test(timeout = 2000)
     public void checkA_videoRegistrator() {
-        by.it.group551001.gaiduk.lesson02.A_VideoRegistrator instance = new A_VideoRegistrator();
+        A_VideoRegistrator instance = new A_VideoRegistrator();
         double[] events = new double[]{1, 1.1, 1.6, 2.2, 2.4, 2.7, 3.9, 8.1, 9.1, 5.5, 3.7};
         List<Double> starts = instance.calcStartTimes(events, 1); //рассчитаем моменты старта, с длинной сеанса 1
         boolean ok = starts.toString().equals("[1.0, 2.2, 3.7, 5.5, 8.1]");
@@ -48,7 +45,7 @@ public class Lesson02Test {
 
     @Test(timeout = 2000)
     public void checkC_greedyKnapsack() throws Exception {
-        InputStream inputStream = by.it.group551001.gaiduk.lesson02.C_GreedyKnapsack.class.getResourceAsStream("greedyKnapsack.txt");
+        InputStream inputStream = C_GreedyKnapsack.class.getResourceAsStream("greedyKnapsack.txt");
         double costFinal = new C_GreedyKnapsack().calc(inputStream);
         boolean ok = costFinal == 200;
         assertTrue("B_Sheduler failed", ok);

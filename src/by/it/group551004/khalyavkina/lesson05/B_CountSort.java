@@ -1,5 +1,4 @@
 package by.it.group551004.khalyavkina.lesson05;
-
 import java.io.FileNotFoundException;
 import java.io.InputStream;
 import java.util.Scanner;
@@ -39,6 +38,19 @@ public class B_CountSort {
             points[i] = scanner.nextInt();
         }
         //тут реализуйте логику задачи с применением сортировки подсчетом
+        int[] newArr = new int[10];
+
+        for (int i = 0; i < n; i++) {
+            newArr[points[i] - 1]++;
+        }
+
+        int b = 0;
+        for (int i = 0; i < 10; ++i){
+            for (int j = 0; j < newArr[i]; ++j) {
+                //Заполняем исходный массив элементами i+1 так как индексация с нулем
+                points[b++] = i+1;
+            }
+        }
 
 
         //!!!!!!!!!!!!!!!!!!!!!!!!!     КОНЕЦ ЗАДАЧИ     !!!!!!!!!!!!!!!!!!!!!!!!!

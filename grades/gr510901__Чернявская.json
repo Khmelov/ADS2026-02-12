@@ -1,0 +1,19 @@
+{
+  "schema":"4",
+  "group":"gr510901",
+  "student":"Чернявская",
+  "plagiarism_flag":"",
+  "doc_score":"30",
+  "clarity":"4",
+  "io_rules_and_limits":"4",
+  "theory_relevance":"4",
+  "originality":"3",
+  "en_ru_consistency":"5",
+  "task_length":"5",
+  "task_markdown":"5",
+  "truncated":"",
+  "final_score_10":"9.14",
+  "tests_passed":"1",
+  "test_status":"OK",
+  "test_detail":"by.bsuir.dsa.csv2026.gr510901.Чернявская.Solution_gr510901_Чернявская_Test"
+}

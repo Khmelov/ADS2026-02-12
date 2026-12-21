@@ -1,0 +1,19 @@
+{
+  "schema":"4",
+  "group":"gr551004",
+  "student":"Кожедуб",
+  "plagiarism_flag":"",
+  "doc_score":"22",
+  "clarity":"4",
+  "io_rules_and_limits":"2",
+  "theory_relevance":"5",
+  "originality":"3",
+  "en_ru_consistency":"5",
+  "task_length":"1",
+  "task_markdown":"2",
+  "truncated":"",
+  "final_score_10":"7.77",
+  "tests_passed":"1",
+  "test_status":"OK",
+  "test_detail":"by.bsuir.dsa.csv2026.gr551004.Кожедуб.Solution_gr551004_Кожедуб_Test"
+}
