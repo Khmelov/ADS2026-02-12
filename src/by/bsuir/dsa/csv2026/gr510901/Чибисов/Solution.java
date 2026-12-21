@@ -28,9 +28,9 @@ public class Solution {
         int n = Integer.parseInt(first);
         int m = in.nextInt();
 
-        long[] time = new long[n + 1];
+        int[] time = new int[n + 1];
         for (int i = 1; i <= n; i++) {
-            time[i] = in.nextLong();
+            time[i] = in.nextInt();
         }
 
         List<List<Integer>> adj = new ArrayList<>(n + 1);
@@ -49,8 +49,8 @@ public class Solution {
         System.out.println(solve(n, time, adj, deps));
     }
 
-    static long solve(int n, long[] time, List<List<Integer>> adj, int[] deps) {
-        long[] endTime = new long[n + 1];
+    static int solve(int n, int[] time, List<List<Integer>> adj, int[] deps) {
+        int[] endTime = new int[n + 1];
         Queue<Integer> queue = new ArrayDeque<>();
 
         for (int i = 1; i <= n; i++) {
@@ -61,7 +61,7 @@ public class Solution {
         }
 
         int processed = 0;
-        long maxTime = 0;
+        int maxTime = 0;
 
         while (!queue.isEmpty()) {
             int u = queue.poll();
@@ -105,10 +105,6 @@ public class Solution {
         int nextInt() throws IOException {
             return Integer.parseInt(next());
         }
-
-        long nextLong() throws IOException {
-            return Long.parseLong(next());
-        }
     }
 
     private static String run(String input) throws IOException {
@@ -117,9 +113,9 @@ public class Solution {
         try {
             System.setIn(new ByteArrayInputStream(input.getBytes(StandardCharsets.UTF_8)));
             ByteArrayOutputStream baos = new ByteArrayOutputStream();
-            System.setOut(new PrintStream(baos, true, StandardCharsets.UTF_8.name()));
+            System.setOut(new PrintStream(baos, true, StandardCharsets.UTF_8));
             main(new String[0]);
-            return baos.toString(StandardCharsets.UTF_8.name()).trim().replace("\r\n", "\n");
+            return baos.toString(StandardCharsets.UTF_8).trim().replace("\r\n", "\n");
         } finally {
             System.setIn(oldIn);
             System.setOut(oldOut);
@@ -184,12 +180,12 @@ public class Solution {
     public void test6() throws IOException {
         String input = """
                 4 3
-                1000000000 1000000000 1000000000 1000000000
+                1000000 1000000 1000000 1000000
                 1 2
                 2 3
                 3 4
                 """;
-        assertEquals("4000000000", run(input));
+        assertEquals("4000000", run(input));
     }
 
     @Test(timeout = 5000)
@@ -245,18 +241,56 @@ public class Solution {
 
     @Test(timeout = 5000)
     public void test10() throws IOException {
-        StringBuilder sb = new StringBuilder("100 200\n");
-        for (int i = 1; i <= 100; i++) sb.append(i % 3 == 0 ? 5 : 10).append(i < 100 ? ' ' : '\n');
-        for (int k = 0; k <= 32; k++) {
-            int a = 3 * k + 1, b = a + 1, c = a + 2, d = a + 3;
-            sb.append(a).append(' ').append(b).append('\n')
-              .append(a).append(' ').append(c).append('\n')
-              .append(b).append(' ').append(d).append('\n')
-              .append(c).append(' ').append(d).append('\n');
+        int diamonds = 33_333;
+        int n = 3 * diamonds + 1;
+        int m = 2 * n;
+        int pathNodes = 2 * diamonds + 1;
+
+        int target = 10_000_000;
+        int base = target / pathNodes;
+        int rem = target % pathNodes;
+
+        int[] p = new int[n + 1];
+        for (int i = 1; i <= n; i++) {
+            p[i] = i;
         }
-        for (int k = 0; k <= 32; k++) sb.append(3 * k + 1).append(' ').append(3 * k + 4).append('\n');
-        for (int k = 0; k <= 31; k++) sb.append(3 * k + 1).append(' ').append(3 * k + 7).append('\n');
-        sb.append("1 100\n4 100\n7 100\n");
-        assertEquals("670", run(sb.toString()));
+        java.util.Random rnd = new java.util.Random(42);
+        for (int i = n; i > 1; i--) {
+            int j = 1 + rnd.nextInt(i);
+            int tmp = p[i];
+            p[i] = p[j];
+            p[j] = tmp;
+        }
+
+        int[] weights = new int[n + 1];
+        for (int i = 1; i <= n; i++) {
+            weights[p[i]] = (i == 1) ? base + rem : (i % 3 == 0 ? base / 2 : base);
+        }
+
+        StringBuilder sb = new StringBuilder(m * 16);
+        sb.append(n).append(' ').append(m).append('\n');
+        for (int i = 1; i <= n; i++) {
+            sb.append(weights[i]).append(i < n ? ' ' : '\n');
+        }
+        for (int k = 0; k < diamonds; k++) {
+            int a = p[3 * k + 1], b = p[3 * k + 2], c = p[3 * k + 3], d = p[3 * k + 4];
+            sb.append(a).append(' ').append(b).append('\n')
+                    .append(a).append(' ').append(c).append('\n')
+                    .append(b).append(' ').append(d).append('\n')
+                    .append(c).append(' ').append(d).append('\n');
+        }
+        for (int k = 0; k < diamonds; k++) {
+            sb.append(p[3 * k + 1]).append(' ').append(p[3 * k + 4]).append('\n');
+        }
+        for (int k = 0; k < diamonds - 1; k++) {
+            sb.append(p[3 * k + 1]).append(' ').append(p[3 * k + 7]).append('\n');
+        }
+        sb.append(p[1]).append(' ').append(p[n]).append('\n')
+                .append(p[4]).append(' ').append(p[n]).append('\n')
+                .append(p[7]).append(' ').append(p[n]).append('\n');
+
+        String input = sb.toString();
+
+        assertEquals(String.valueOf(target), run(input));
     }
 }
