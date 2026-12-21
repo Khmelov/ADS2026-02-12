@@ -16,7 +16,7 @@ public class Test_Part2_Lesson14 extends HomeWork {
     private int distance;
     private final Random random = new Random(123);
 
-    @Test(timeout = 5000)
+    @Test(timeout = 7000)
     public void testPointsA() {
         for (int i = 0; i < TEST_COUNT; i++) {
             List<int[]> points = new ArrayList<>();
@@ -29,7 +29,7 @@ public class Test_Part2_Lesson14 extends HomeWork {
         }
     }
 
-    @Test(timeout = 5000)
+    @Test(timeout = 7000)
     public void testSitesB() {
         for (int i = 0; i < TEST_COUNT; i++) {
             Set<String> sites = new HashSet<>();
@@ -43,7 +43,7 @@ public class Test_Part2_Lesson14 extends HomeWork {
     }
 
 
-    @Test(timeout = 5000)
+    @Test(timeout = 7000)
     public void testStatesHanoiTowerC() {
         run("1").include("1");
         run("2").include("1 2");

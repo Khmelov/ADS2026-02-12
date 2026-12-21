@@ -49,6 +49,7 @@ public class Solution {
             } else if (s.equals("*")) {
                 if (tr.get(v).wc == -1) tr.get(v).wc = newNode();
                 v = tr.get(v).wc;
+                tr.get(v).term = true;
             } else {
                 Integer nxt = tr.get(v).lit.get(s);
                 if (nxt == null) {
@@ -67,12 +68,9 @@ public class Solution {
     }
 
     static int dfs(int v, List<String> segs, int pos) {
-        if (vis[v] == stamp) return -1;
-        vis[v] = stamp;
-
         if (pos == segs.size()) {
             if (tr.get(v).term) return v;
-            if (tr.get(v).wc != -1) return tr.get(v).wc;
+            if (tr.get(v).wc != -1 && tr.get(tr.get(v).wc).term) return tr.get(v).wc;
             return -1;
         }
 
@@ -88,7 +86,9 @@ public class Solution {
             if (r != -1) return r;
         }
 
-        if (tr.get(v).wc != -1) return tr.get(v).wc;
+        if (tr.get(v).wc != -1 && tr.get(tr.get(v).wc).term) {
+            return tr.get(v).wc;
+        }
         return -1;
     }
 
@@ -100,6 +100,9 @@ public class Solution {
         if (line == null) return;
         int N = Integer.parseInt(line.trim());
 
+        tr.clear();   // <-- ОЧИСТКА
+        stamp = 0;    // <-- СБРОС
+
         newNode(); // root
 
         for (int i = 0; i < N; i++) {
@@ -107,8 +110,6 @@ public class Solution {
             if (t != null && t.endsWith("\r")) t = t.substring(0, t.length() - 1);
             insertTpl(t);
         }
-
-        vis = new int[tr.size()];
 
         int M = Integer.parseInt(br.readLine().trim());
         for (int i = 0; i < M; i++) {

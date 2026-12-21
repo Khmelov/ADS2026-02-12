@@ -18,7 +18,7 @@ import java.util.Scanner;
 Следующие n строк содержат по два целых числа ai и bi (ai<=bi) -
 координаты концов отрезков (время работы одной какой-то камеры).
 Последняя строка содержит m целых чисел - координаты точек.
-Все координаты не превышают 10E8 по модулю (!).
+Все координаты не превышаю 10E8 по модулю (!).
 
 Точка считается принадлежащей отрезку, если она находится внутри него или на границе.
 
@@ -87,7 +87,9 @@ public class A_QSort {
             int start = scanner.nextInt();
             int stop = scanner.nextInt();
             if (start > stop) { // нормализуем отрезок
-                int tmp = start; start = stop; stop = tmp;
+                int tmp = start;
+                start = stop;
+                stop = tmp;
             }
             events[count++] = new Event(start, -1, -1);
             events[count++] = new Event(stop, 1, -1);
@@ -118,33 +120,43 @@ public class A_QSort {
         return result;
     }
 
-    // Реализация быстрой сортировки Хоара
+    // Быстрая сортировка с 3-разбиением и элиминацией хвостовой рекурсии
     private void quickSort(Event[] a, int left, int right) {
-        if (left >= right) return;
-
-        int m = partition(a, left, right);
-        quickSort(a, left, m);
-        quickSort(a, m + 1, right);
-    }
-
-    private int partition(Event[] a, int left, int right) {
-        // Опорный элемент - середина
-        Event pivot = a[left + (right - left) / 2];
-        int i = left;
-        int j = right;
-
-        while (i <= j) {
-            while (a[i].compareTo(pivot) < 0) i++;
-            while (a[j].compareTo(pivot) > 0) j--;
-
-            if (i <= j) {
-                Event temp = a[i];
-                a[i] = a[j];
-                a[j] = temp;
-                i++;
-                j--;
+        while (left < right) {
+            int[] m = partition3(a, left, right);
+            if (m[0] - left < right - m[1]) {
+                quickSort(a, left, m[0] - 1);
+                left = m[1] + 1;
+            } else {
+                quickSort(a, m[1] + 1, right);
+                right = m[0] - 1;
             }
         }
-        return j;
+    }
+
+    // Трехстороннее разбиение (Dutch National Flag)
+    private int[] partition3(Event[] a, int left, int right) {
+        Event pivot = a[left + (right - left) / 2];
+        int lt = left;  // граница элементов < pivot
+        int i = left;   // текущий элемент
+        int gt = right; // граница элементов > pivot
+
+        while (i <= gt) {
+            int cmp = a[i].compareTo(pivot);
+            if (cmp < 0) {
+                swap(a, lt++, i++);
+            } else if (cmp > 0) {
+                swap(a, i, gt--);
+            } else {
+                i++;
+            }
+        }
+        return new int[]{lt, gt};
+    }
+
+    private void swap(Event[] a, int i, int j) {
+        Event temp = a[i];
+        a[i] = a[j];
+        a[j] = temp;
     }
 }
