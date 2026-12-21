@@ -8,7 +8,7 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.StringTokenizer;
 
-public class Main {
+public class Solution {
     private static final BufferedReader input =
             new BufferedReader(new InputStreamReader(System.in));
     private static StringTokenizer tokens = new StringTokenizer("");
