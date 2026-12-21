@@ -59,26 +59,26 @@ public class Solution {
 
     private static boolean canSplit(long[] a, int n, int k, long h, long x) {
         long limit = x - h;
-        int[] next = new int[2 * n + 1];
-        long currentSum = 0;
+        long[] pref = new long[2 * n + 1];
+        for (int i = 0; i < 2 * n; i++) {
+            pref[i + 1] = pref[i] + a[i % n];
+        }
+
+        int[] nxt = new int[2 * n + 1];
         int r = 0;
-        
         for (int l = 0; l < 2 * n; l++) {
-            while (r < 2 * n && currentSum + a[r % n] <= limit) {
-                currentSum += a[r % n];
+            if (r < l) r = l;
+            while (r < 2 * n && pref[r + 1] - pref[l] <= limit) {
                 r++;
             }
-            next[l] = r;
-            currentSum -= a[l % n];
+            nxt[l] = r;
         }
-        next[2 * n] = 2 * n;
+        nxt[2 * n] = 2 * n;
 
         int maxLog = 0;
         while ((1 << maxLog) <= k) maxLog++;
-        if (maxLog == 0) maxLog = 1;
-        
         int[][] up = new int[maxLog][2 * n + 1];
-        up[0] = next;
+        up[0] = nxt;
         for (int j = 1; j < maxLog; j++) {
             for (int i = 0; i <= 2 * n; i++) {
                 up[j][i] = up[j - 1][up[j - 1][i]];
