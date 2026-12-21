@@ -1,2 +1,2 @@
 950
-postgres-db redis-cache auth-service billing-service api-gateway
+postgres-db billing-service redis-cache auth-service api-gateway
