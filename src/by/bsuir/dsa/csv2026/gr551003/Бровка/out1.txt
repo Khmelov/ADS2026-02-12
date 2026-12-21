@@ -1,0 +1,2 @@
+A 7 0 1
+Minimum total bits 7
