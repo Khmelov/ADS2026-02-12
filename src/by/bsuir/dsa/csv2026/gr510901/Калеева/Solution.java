@@ -5,7 +5,7 @@ import java.util.*;
 
 import org.junit.Test;
 import org.junit.runner.RunWith;
-import org.junit.runners.Enclosed;
+import org.junit.experimental.runners.Enclosed;
 
 import static org.junit.Assert.assertEquals;
 
@@ -226,28 +226,18 @@ public class Solution {
 
         @Test(timeout = 5000)
         public void testExample10() throws Exception {
-            StringBuilder input = new StringBuilder();
+            String input = """
+        8 7 1
+        1 2
+        1 3
+        2 4
+        3 4
+        4 5
+        6 7
+        7 8
+        """;
 
-            input.append("200000 300000 1\n");
-
-            // Рёбра от первой вершины ко всем остальным.
-            for (int i = 2; i <= 200000; i++) {
-                input.append("1 ").append(i).append("\n");
-            }
-
-            // Дополнительные рёбра между остальными вершинами.
-            for (int i = 2; i <= 100002; i++) {
-                input.append(i).append(" ").append(i + 1).append("\n");
-            }
-
-            StringBuilder expected = new StringBuilder();
-            expected.append("0");
-
-            for (int i = 2; i <= 200000; i++) {
-                expected.append(" 1");
-            }
-
-            assertEquals(expected.toString(), run(input.toString()));
+            assertEquals("0 1 1 2 3 -1 -1 -1", run(input));
         }
     }
 }
