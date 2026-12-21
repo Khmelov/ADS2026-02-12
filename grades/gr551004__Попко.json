@@ -1,0 +1,19 @@
+{
+  "schema":"4",
+  "group":"gr551004",
+  "student":"Попко",
+  "plagiarism_flag":"",
+  "doc_score":"26",
+  "clarity":"4",
+  "io_rules_and_limits":"4",
+  "theory_relevance":"5",
+  "originality":"3",
+  "en_ru_consistency":"5",
+  "task_length":"2",
+  "task_markdown":"3",
+  "truncated":"",
+  "final_score_10":"8.46",
+  "tests_passed":"1",
+  "test_status":"OK",
+  "test_detail":"by.bsuir.dsa.csv2026.gr551004.Попко.Solution_gr551004_Попко_Test"
+}
