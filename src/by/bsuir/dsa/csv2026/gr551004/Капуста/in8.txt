@@ -1,0 +1,9 @@
+10 7
+BABAXABABA
+5 B
+5 X
+5 A
+6 B
+4 X
+6 X
+5 X

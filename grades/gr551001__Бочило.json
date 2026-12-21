@@ -1,0 +1,19 @@
+{
+  "schema":"4",
+  "group":"gr551001",
+  "student":"Бочило",
+  "plagiarism_flag":"",
+  "doc_score":"31",
+  "clarity":"4",
+  "io_rules_and_limits":"5",
+  "theory_relevance":"4",
+  "originality":"3",
+  "en_ru_consistency":"5",
+  "task_length":"5",
+  "task_markdown":"5",
+  "truncated":"",
+  "final_score_10":"9.31",
+  "tests_passed":"1",
+  "test_status":"OK",
+  "test_detail":"by.bsuir.dsa.csv2026.gr551001.Бочило.Solution_gr551001_Бочило_Test"
+}
