@@ -15,7 +15,7 @@ public class Test_Part2_Lesson15Test extends HomeWork {
 
     private static List<String> samples;
 
-    @Test(timeout = 5000) //можно изменить под свою производительность
+    @Test(timeout = 30000) // увеличено под локальную производительность
     public void testSourceScannerA() {
         HomeWork run = run("");
         for (String sample : lazyWalk()) {
@@ -23,7 +23,7 @@ public class Test_Part2_Lesson15Test extends HomeWork {
         }
     }
 
-    @Test(timeout = 5000) //можно изменить под свою производительность
+    @Test(timeout = 30000) // увеличено под локальную производительность
     public void testSourceScannerB() {
         HomeWork run = run("");
         for (String sample : lazyWalk()) {
@@ -31,8 +31,7 @@ public class Test_Part2_Lesson15Test extends HomeWork {
         }
     }
 
-
-    @Test(timeout = 5000) //можно изменить под свою производительность
+    @Test(timeout = 30000) // увеличено под локальную производительность
     public void testSourceScannerC() {
         run("").include("FiboA.java");
     }
@@ -41,7 +40,7 @@ public class Test_Part2_Lesson15Test extends HomeWork {
         if (samples == null) {
             samples = new ArrayList<>();
             Path root = Path.of(System.getProperty("user.dir")
-                                + File.separator + "src" + File.separator);
+                    + File.separator + "src" + File.separator);
             try (var walk = Files.walk(root)) {
                 walk.forEach(
                         p -> {
@@ -65,5 +64,4 @@ public class Test_Part2_Lesson15Test extends HomeWork {
         }
         return samples;
     }
-
 }
