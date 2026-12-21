@@ -25,7 +25,6 @@ public class SourceScannerC {
     }
 
     public static void main(String[] args) throws IOException {
-        // Одинаковые тексты сравниваем с остальными только один раз.
         Map<String, TextGroup> unique = new HashMap<>();
         for (var source : SourceScannerSupport.readSources(true, true)) {
             unique.computeIfAbsent(source.text(), TextGroup::new).paths.add(source.path());
@@ -71,7 +70,6 @@ public class SourceScannerC {
         }
     }
 
-    // Полоса ширины 2 * LIMIT + 1 и ранний выход вместо полной матрицы O(n*m).
     static int distance(String first, String second) {
         if (Math.abs(first.length() - second.length()) > LIMIT) return LIMIT + 1;
         int start = 0;

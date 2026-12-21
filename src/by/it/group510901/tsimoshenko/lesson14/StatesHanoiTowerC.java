@@ -36,13 +36,16 @@ public class StatesHanoiTowerC {
         firstOfHeight = new int[n + 1];
         for (int i = 0; i <= n; i++) firstOfHeight[i] = -1;
 
+        step = 0;
         h[0] = n;
+        h[1] = 0;
+        h[2] = 0;
         hanoi(n, 0, 1, 2);
 
         int[] sizes = new int[n + 1];
         int cnt = 0;
         for (int i = 0; i < total; i++) {
-            if (find(i) == i) sizes[cnt++] = size[i];
+            if (parent[i] == i) sizes[cnt++] = size[i];
         }
 
         for (int i = 1; i < cnt; i++) {
