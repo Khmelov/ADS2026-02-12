@@ -38,27 +38,39 @@ Sample Output 2:
 
 public class A_Knapsack {
 
-    int getMaxWeight(InputStream stream ) {
+    int getMaxWeight(InputStream stream) {
         //!!!!!!!!!!!!!!!!!!!!!!!!!     НАЧАЛО ЗАДАЧИ     !!!!!!!!!!!!!!!!!!!!!!!!!
         Scanner scanner = new Scanner(stream);
-        int w=scanner.nextInt();
-        int n=scanner.nextInt();
-        int gold[]=new int[n];
+        int w = scanner.nextInt();
+        int n = scanner.nextInt();
+        int gold[] = new int[n];
         for (int i = 0; i < n; i++) {
-            gold[i]=scanner.nextInt();
+            gold[i] = scanner.nextInt();
         }
 
+        boolean[] dp = new boolean[w + 1];
+        dp[0] = true;
+
+        for (int i = 0; i < n; i++) {
+            int weight = gold[i];
+            if (weight <= 0 || weight > w) {
+                continue;
+            }
+            for (int cap = weight; cap <= w; cap++) {
+                if (dp[cap - weight]) {
+                    dp[cap] = true;
+                }
+            }
+        }
 
         int result = 0;
+        for (int cap = w; cap >= 0; cap--) {
+            if (dp[cap]) {
+                result = cap;
+                break;
+            }
+        }
         //!!!!!!!!!!!!!!!!!!!!!!!!!     КОНЕЦ ЗАДАЧИ     !!!!!!!!!!!!!!!!!!!!!!!!!
         return result;
-    }
-
-
-    public static void main(String[] args) throws FileNotFoundException {
-        InputStream stream = A_Knapsack.class.getResourceAsStream("dataA.txt");
-        A_Knapsack instance = new A_Knapsack();
-        int res=instance.getMaxWeight(stream);
-        System.out.println(res);
     }
 }
