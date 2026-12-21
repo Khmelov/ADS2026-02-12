@@ -1,0 +1,8 @@
+7
+PUT 1 x old 1
+GET 2 x
+PUT 2 x fresh 5
+CLEAN 2
+GET 2 x
+CLEAN 7
+GET 7 x

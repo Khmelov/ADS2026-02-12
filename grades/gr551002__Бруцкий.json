@@ -1,0 +1,19 @@
+{
+  "schema":"4",
+  "group":"gr551002",
+  "student":"Бруцкий",
+  "plagiarism_flag":"",
+  "doc_score":"23",
+  "clarity":"4",
+  "io_rules_and_limits":"3",
+  "theory_relevance":"4",
+  "originality":"3",
+  "en_ru_consistency":"5",
+  "task_length":"2",
+  "task_markdown":"2",
+  "truncated":"",
+  "final_score_10":"7.94",
+  "tests_passed":"1",
+  "test_status":"OK",
+  "test_detail":"by.bsuir.dsa.csv2026.gr551002.Бруцкий.Solution_gr551002_Бруцкий_Test"
+}
