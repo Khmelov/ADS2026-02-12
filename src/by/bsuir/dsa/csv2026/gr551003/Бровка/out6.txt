@@ -1,0 +1,6 @@
+A 40 0 1
+B 20 100 3
+C 10 101 3
+D 5 110 3
+E 1 111 3
+Minimum total bits 148
