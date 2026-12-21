@@ -28,9 +28,6 @@ public class SourceScannerA {
                             }
                             text = removePackageAndImports(text);
                             text = trimControlCharacters(text);
-                            if (text.isEmpty()) {
-                                return null;
-                            }
                             return new Record(text.getBytes(StandardCharsets.UTF_8).length,
                                     root.relativize(file).toString());
                         } catch (java.io.IOException ignored) {
