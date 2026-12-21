@@ -1,4 +1,4 @@
-package by.it.group551001.maxim_belyak.lesson09;
+package lesson09;
 
 
 import by.it.HomeWork;
