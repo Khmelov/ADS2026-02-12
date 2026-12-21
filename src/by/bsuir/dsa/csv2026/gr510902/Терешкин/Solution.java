@@ -2,8 +2,8 @@ package by.bsuir.dsa.csv2026.gr510902.Терешкин;
 
 import java.io.*;
 import java.util.*;
-import org.junit.jupiter.api.Test;
-import static org.junit.jupiter.api.Assertions.assertEquals;
+import org.junit.Test;
+import static org.junit.Assert.assertEquals;
 
 public class Solution {
     private static class Node {
