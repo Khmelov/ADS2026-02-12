@@ -1,0 +1,2 @@
+When converting audio files from the FLAC format to a lossy format, such as MP3, some audio information may be discarded to reduce file size.
+One way to process an audio signal is to remove frequencies above a specified threshold. This process is known as **Low-pass Filtering**.

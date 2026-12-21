@@ -1,9 +1,10 @@
 package by.it.group551004.khalyavkina.lesson03;
 
+import java.io.FileInputStream;
 import java.io.FileNotFoundException;
+import java.io.UncheckedIOException;
 import java.io.InputStream;
 import java.util.ArrayList;
-import java.util.List;
 import java.util.Scanner;
 
 // Lesson 3. C_Heap.
@@ -39,62 +40,104 @@ public class C_HeapMax {
     public static void main(String[] args) throws FileNotFoundException {
         InputStream stream = C_HeapMax.class.getResourceAsStream("dataC.txt");
         C_HeapMax instance = new C_HeapMax();
-        System.out.println("MAX=" + instance.findMaxValue(stream));
+        instance.findMaxValue(stream);
     }
 
-    //эта процедура читает данные из файла, ее можно не менять.
+    // Читаем команды и возвращаем наибольшее извлеченное значение.
     Long findMaxValue(InputStream stream) {
-        Long maxValue = 0L;
-        MaxHeap heap = new MaxHeap();
-        //прочитаем строку для кодирования из тестового файла
-        Scanner scanner = new Scanner(stream);
-        Integer count = scanner.nextInt();
-        for (int i = 0; i < count; ) {
-            String s = scanner.nextLine();
-            if (s.equalsIgnoreCase("extractMax")) {
-                Long res = heap.extractMax();
-                if (res != null && res > maxValue) maxValue = res;
-                System.out.println();
-                i++;
-            }
-            if (s.contains(" ")) {
-                String[] p = s.split(" ");
-                if (p[0].equalsIgnoreCase("insert"))
-                    heap.insert(Long.parseLong(p[1]));
-                i++;
-                //System.out.println(heap); //debug
+        // При необходимости читаем файл непосредственно из src.
+        if (stream == null) {
+            try {
+                stream = new FileInputStream(
+                        "src/by/it/group551004/khalyavkina/lesson03/dataC.txt");
+            } catch (FileNotFoundException e) {
+                throw new UncheckedIOException(e);
             }
         }
+
+        long maxValue = 0L;
+        MaxHeap heap = new MaxHeap();
+        StringBuilder output = new StringBuilder();
+
+        try (Scanner scanner = new Scanner(stream)) {
+            int count = scanner.nextInt();
+            for (int i = 0; i < count; i++) {
+                String operation = scanner.next();
+                if (operation.equalsIgnoreCase("Insert")) {
+                    heap.insert(scanner.nextLong());
+                } else if (operation.equalsIgnoreCase("ExtractMax")) {
+                    Long value = heap.extractMax();
+                    if (value != null) {
+                        maxValue = Math.max(maxValue, value);
+                        output.append(value).append('\n');
+                    }
+                } else {
+                    throw new IllegalArgumentException("Неизвестная операция: " + operation);
+                }
+            }
+        }
+
+        System.out.print(output);
         return maxValue;
     }
 
     private class MaxHeap {
-        //!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!! НАЧАЛО ЗАДАЧИ !!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!1
-        //тут запишите ваше решение.
-        //Будет мало? Ну тогда можете его собрать как Generic и/или использовать в варианте B
-        private List<Long> heap = new ArrayList<>();
+        private final ArrayList<Long> heap = new ArrayList<>();
+
         void insert(Long value) {
             heap.add(value);
-            // Просеивание вниз
+            // Просеивание вверх: новый элемент поднимается к корню.
             int i = heap.size() - 1;
-            int parentNode = (i - 1) / 2;
-            while (i > 0 && heap.get(parentNode) < heap.get(i)) {
-                long temp = heap.get(i);
-                heap.set(i, heap.get(parentNode));
-                heap.set(parentNode, temp);
-                i = parentNode;
-                parentNode = (i - 1) / 2;
+            while (i > 0) {
+                int parent = (i - 1) / 2;
+                if (heap.get(parent) >= heap.get(i)) {
+                    break;
+                }
+                swap(i, parent);
+                i = parent;
             }
         }
 
-        Long extractMax() { //извлечение и удаление максимума
-            Long result = heap.getFirst();
-            heap.set(0, heap.getLast());
-            heap.removeLast();
+        Long extractMax() {
+            if (heap.isEmpty()) {
+                return null;
+            }
+
+            long result = heap.get(0);
+            long last = heap.remove(heap.size() - 1);
+            if (heap.isEmpty()) {
+                return result;
+            }
+
+            heap.set(0, last);
+            // Просеивание вниз: восстанавливаем свойство max-кучи.
+            int i = 0;
+            while (true) {
+                int left = 2 * i + 1;
+                int right = 2 * i + 2;
+                int largest = i;
+
+                if (left < heap.size() && heap.get(left) > heap.get(largest)) {
+                    largest = left;
+                }
+                if (right < heap.size() && heap.get(right) > heap.get(largest)) {
+                    largest = right;
+                }
+                if (largest == i) {
+                    break;
+                }
+                swap(i, largest);
+                i = largest;
+            }
 
             return result;
         }
-        //!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!! КОНЕЦ ЗАДАЧИ !!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!1
+
+        private void swap(int i, int j) {
+            long temp = heap.get(i);
+            heap.set(i, heap.get(j));
+            heap.set(j, temp);
+        }
     }
 
     // РЕМАРКА. Это задание исключительно учебное.
