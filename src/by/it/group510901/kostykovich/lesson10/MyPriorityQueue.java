@@ -101,6 +101,9 @@ public class MyPriorityQueue<E> implements Queue<E> {
 
     @Override
     public boolean add(E element){
+        if (element == null) {
+            throw new NullPointerException();
+        }
         if(currentSize == heap.length){
             Object[] newHeap = new Object[heap.length*2];
             for(int i = 0; i<currentSize; i++){
@@ -121,15 +124,10 @@ public class MyPriorityQueue<E> implements Queue<E> {
 
     @Override
     public E remove(){
-        if(currentSize == 0){
-            throw new RuntimeException();
+        if (isEmpty()) {
+            throw new NoSuchElementException();
         }
-        E removed = (E) heap[0];
-        heap[0] = heap[currentSize-1];
-        heap[currentSize-1] = null;
-        currentSize--;
-        siftDown(0);
-        return removed;
+        return poll();
     }
     @Override
     public boolean isEmpty(){
@@ -212,10 +210,14 @@ public class MyPriorityQueue<E> implements Queue<E> {
     }
     @Override
     public boolean addAll(Collection<? extends E> c){
-        for(E object : c){
+        if (c == this) {
+            throw new IllegalArgumentException();
+        }
+        int oldSize = currentSize;
+        for (E object : c) {
             add(object);
         }
-        return true;
+        return currentSize != oldSize;
     }
     @Override
     public boolean containsAll(Collection<?> c){
@@ -228,6 +230,9 @@ public class MyPriorityQueue<E> implements Queue<E> {
     }
     @Override
     public boolean removeAll(Collection<?> c){
+        if (c == null) {
+            throw new NullPointerException();
+        }
         int newSize = 0;
         for(int i = 0; i < currentSize; i++){
             if(!c.contains(heap[i])){
@@ -256,6 +261,9 @@ public class MyPriorityQueue<E> implements Queue<E> {
 
     @Override
     public boolean retainAll(Collection<?> c) {
+        if (c == null) {
+            throw new NullPointerException();
+        }
         int newSize = 0;
         for (int i = 0; i < currentSize; i++) {
             if (c.contains(heap[i])) {
