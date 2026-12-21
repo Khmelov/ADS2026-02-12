@@ -1,0 +1,19 @@
+{
+  "schema":"4",
+  "group":"gr551003",
+  "student":"Кравцов",
+  "plagiarism_flag":"",
+  "doc_score":"31",
+  "clarity":"4",
+  "io_rules_and_limits":"5",
+  "theory_relevance":"5",
+  "originality":"3",
+  "en_ru_consistency":"4",
+  "task_length":"5",
+  "task_markdown":"5",
+  "truncated":"",
+  "final_score_10":"5.31",
+  "tests_passed":"0",
+  "test_status":"FAIL",
+  "test_detail":"rc=1 1) case7(by.bsuir.dsa.csv2026.gr551003.Кравцов.Solution_gr551003_Кравцов_Test) | 2) case8(by.bsuir.dsa.csv2026.gr551003.Кравцов.Solution_gr551003_Кравцов_Test) | Tests run: 10,  Failures: 2"
+}

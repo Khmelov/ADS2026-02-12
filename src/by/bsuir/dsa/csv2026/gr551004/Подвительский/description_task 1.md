@@ -62,3 +62,45 @@ where:
 Print a single token:
 - the minimum integer $R$ ($1 \le R \le M$) that satisfies the SLA;
 - `IMPOSSIBLE` if even using all $M$ runners leaves at least one job waiting strictly longer than $L$ milliseconds.
+
+## Examples
+
+### Example 1
+
+**Input:**
+```text
+5 4 3 0 5 1 4 2 6 4 3 6 2
+```
+
+**Output:**
+```text
+2
+```
+
+**Explanation:**  
+Here $N = 5$, quota $M = 4$, SLA $L = 3$, and jobs are $(0, 5), (1, 4), (2, 6), (4, 3), (6, 2)$.
+
+- **For $R = 1$:** Job $1$ runs on $[0, 5)$, so job $2$ ($t_2 = 1$) starts at $5$ and waits $5 - 1 = 4 > 3$ ms—SLA violated.
+- **For $R = 2$:**
+  - Job $1$ ($t_1 = 0, d_1 = 5$): runner $1$ free at $0$ $\rightarrow$ starts at $0$, wait $0$, busy until $5$.
+  - Job $2$ ($t_2 = 1, d_2 = 4$): runner $2$ free at $0$ $\rightarrow$ starts at $1$, wait $0$, busy until $5$.
+  - Job $3$ ($t_3 = 2, d_3 = 6$): both runners free at $5$ $\rightarrow$ starts at $5$, wait $5 - 2 = 3 \le 3$, runner $1$ busy until $11$.
+  - Job $4$ ($t_4 = 4, d_4 = 3$): runner $2$ free at $5$ $\rightarrow$ starts at $5$, wait $5 - 4 = 1 \le 3$, runner $2$ busy until $8$.
+  - Job $5$ ($t_5 = 6, d_5 = 2$): runner $2$ free at $8$ $\rightarrow$ starts at $8$, wait $8 - 6 = 2 \le 3$, runner $2$ busy until $10$.
+
+Every wait time is $\le 3$ ms, so the minimum runner count is `2`.
+
+### Example 2
+
+**Input:**
+```text
+4 2 2 0 10 1 10 2 10 3 10
+```
+
+**Output:**
+```text
+IMPOSSIBLE
+```
+
+**Explanation:**  
+Quota $M = 2$, $L = 2$. The first two jobs occupy both runners on $[0, 10)$ and $[1, 11)$. The third job arrives at $t_3 = 2$ and must wait until $10$, yielding a wait of $8 > 2$ ms. Meeting the SLA with $M = 2$ is impossible.
