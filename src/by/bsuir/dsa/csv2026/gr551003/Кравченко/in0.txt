@@ -1,0 +1,10 @@
+9
+PUT 1 pageA dataA 5
+PUT 2 pageB dataB 3
+GET 3 pageA
+CLEAN 5
+GET 5 pageA
+GET 5 pageB
+PUT 6 pageA newData 10
+CLEAN 7
+GET 7 pageA
