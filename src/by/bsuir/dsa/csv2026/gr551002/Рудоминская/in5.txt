@@ -1,0 +1,8 @@
+3 4
+db 200
+api 300
+ui 100
+db -> api
+db -> api
+api -> ui
+api -> ui
