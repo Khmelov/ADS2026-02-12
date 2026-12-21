@@ -1,0 +1,3 @@
+samples = [1, 2, 3, 4, 5]
+sampleRate = 10
+cutoffHz = 5
