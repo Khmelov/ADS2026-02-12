@@ -74,7 +74,7 @@ public class SitesB {
             }
         }
 
-        Collections.sort(clusterSizes);
+        clusterSizes.sort(Collections.reverseOrder());
 
         StringBuilder sb = new StringBuilder();
         for (int i = 0; i < clusterSizes.size(); i++) {

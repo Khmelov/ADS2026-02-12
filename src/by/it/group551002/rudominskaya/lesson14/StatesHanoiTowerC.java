@@ -64,7 +64,7 @@ public class StatesHanoiTowerC {
         heights[0] = n;
         heights[1] = 0;
         heights[2] = 0;
-
+        stepIndex = 0;
         hanoi(n, 0, 1, 2);
 
         int[] result = new int[n + 1];

@@ -40,7 +40,8 @@ public class PointsA {
     }
 
     public static void main(String[] args) {
-        Scanner scanner = new Scanner(System.in);
+        Scanner scanner = new Scanner(System.in).useLocale(Locale.US);
+
         if (!scanner.hasNextDouble()) {
             return;
         }
@@ -78,7 +79,7 @@ public class PointsA {
             }
         }
 
-        Collections.sort(clusterSizes);
+        clusterSizes.sort(Collections.reverseOrder());
 
         StringBuilder sb = new StringBuilder();
         for (int i = 0; i < clusterSizes.size(); i++) {
