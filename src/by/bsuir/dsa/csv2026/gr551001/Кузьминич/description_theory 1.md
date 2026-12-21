@@ -1,0 +1,7 @@
+Model the network as a weighted undirected graph: servers are vertices, and connections are edges weighted by their latencies. The goal is to find a minimum-weight path from $S$ to $T$.
+
+Dijkstra's algorithm applies because every edge weight is positive. Store the best known latency from $S$ to each vertex, initially $0$ for $S$ and infinity for all others. Repeatedly take the vertex with the smallest known distance from a priority queue and try to improve the distances to its neighbors. Traversing an edge $(u,v)$ of weight $w$ gives the candidate distance $d[u]+w$. If this is smaller than the current $d[v]$, update it and push the new pair into the queue.
+
+**Why it is correct.** When a vertex with the smallest current distance is removed from the queue, no path through an unprocessed vertex can improve it: all edge weights are positive, so such a path cannot return with a smaller total. Its distance is therefore final. Repeating this step finds the shortest distance to every reachable vertex, including $T$.
+
+With a binary heap, the running time is $O((N+M)\log(N+M))$ and memory usage is $O(N+M)$. Use a 64-bit integer type for distances because their sums may exceed the 32-bit range.
