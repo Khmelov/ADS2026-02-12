@@ -1,0 +1,19 @@
+{
+  "schema":"4",
+  "group":"gr551003",
+  "student":"Козлов",
+  "plagiarism_flag":"",
+  "doc_score":"28",
+  "clarity":"4",
+  "io_rules_and_limits":"4",
+  "theory_relevance":"4",
+  "originality":"3",
+  "en_ru_consistency":"4",
+  "task_length":"5",
+  "task_markdown":"4",
+  "truncated":"",
+  "final_score_10":"4.8",
+  "tests_passed":"0",
+  "test_status":"FAIL",
+  "test_detail":"rc=1 1) case0(by.bsuir.dsa.csv2026.gr551003.Козлов.Solution_gr551003_Козлов_Test) | java.lang.ClassNotFoundException: by.bsuir.dsa.csv2026.gr551003.Козлов.Solution | 2) case1(by.bsuir.dsa.csv2026.gr551003.Козлов.Solution_gr551003_Козлов_Test)"
+}
