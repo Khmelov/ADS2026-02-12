@@ -1,5 +1,5 @@
 HIT Anna
-MISS
+HIT Bob
 1
 MISS
 HIT Carol
