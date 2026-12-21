@@ -49,7 +49,7 @@ public class B_LongDivComSubSeq {
             m[i] = scanner.nextInt();
         }
 
-        //тут реализуйте логику задачи методами динамического программирования (!!!)
+
 
         int[] dp = new int[n];
 
