@@ -1,4 +1,10 @@
-Model and Invariant
-The problem reduces to finding the minimum value XXX (the maximum sum per worker) such that the array can be partitioned into ≤K contiguous subarrays, where the sum of each does not exceed X.The key invariant for applying Binary Search on the Answer: if we can partition the array into ≤K parts with a maximum sum of X, we can definitely do it for any Y>X. The check function is monotonic.
-Check Algorithm (Greedy Check)
-For a fixed X, we greedily iterate through the array from left to right, accumulating the sum. As soon as adding the next element exceeds X, we "cut" the current segment, start a new one, and increment the worker counter. If the final number of segments is ≤K, the limit X is feasible.
+Parallel Log Processing: Minimizing the Slowest Worker's Time
+In a data center, an analytics service processes massive text logs daily. To speed up the analysis, an engineering block of N log lines must be distributed among K parallel workers.
+Each log line has a specific size in bytes. Workers process lines strictly sequentially. You are only allowed to assign contiguous blocks of lines to a worker (you cannot split a single line between two workers). Some workers may remain idle (receive 0 lines) if K>N.
+A worker's execution time is proportional to the total size of the lines assigned to it. To optimize the total batch execution time (which is determined by the slowest worker), you need to split the log into contiguous segments such that the maximum total size of lines assigned to a single worker is minimized.
+Input Format
+The first line contains two integers N and K (1≤N≤10^5, 1≤K≤N) — the number of lines in the log and the number of workers.
+The second line contains N integers A_i (1≤Ai≤10^9) — the size of the i-th line in bytes.
+Output Format
+Output a single integer — the minimum possible value of the maximum total size of lines assigned to a single worker under an optimal partition.ConstraintsIt is guaranteed that the sum of all A_i does not exceed 10^14. Use 64-bit integer types (e.g., long long in C++, long in Java; in Python, int supports large values automatically).
+Time limit: 1.0s, Memory limit: 256 MB.
