@@ -1,4 +1,4 @@
-package lesson06;
+package by.it.group551001.muhin.lesson06;
 
 import java.io.FileNotFoundException;
 import java.io.InputStream;
