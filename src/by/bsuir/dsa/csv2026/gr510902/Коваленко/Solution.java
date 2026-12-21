@@ -3,7 +3,7 @@ package by.bsuir.dsa.csv2026.gr510902.Коваленко;
 import java.io.*;
 
 public class Solution {
-  static StreamTokenizer in = new StreamTokenizer(new BufferedReader(new InputStreamReader(System.in)));
+  static StreamTokenizer in;
 
   static int next() throws IOException {
     in.nextToken();
@@ -11,6 +11,7 @@ public class Solution {
   }
 
   public static void main(String[] args) throws IOException {
+    in = new StreamTokenizer(new BufferedReader(new InputStreamReader(System.in)));
     int n = next(), m = next(), k = 0, crit = 0;
     long[] t = new long[n + 1], es = new long[n + 1], ls = new long[n + 1];
     int[] head = new int[n + 1], nxt = new int[m + 1], to = new int[m + 1], deg = new int[n + 1], q = new int[n];

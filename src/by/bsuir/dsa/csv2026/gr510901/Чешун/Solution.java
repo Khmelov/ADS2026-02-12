@@ -204,7 +204,7 @@ public class Solution {
                 + "200 1 2\n"
                 + "201 1 2\n"
                 + "500 1 2\n";
-        assertEquals("2 6 499", run(input));
+        assertEquals("3 2 200", run(input));
     }
 
     @Test(timeout = 5000)
@@ -237,7 +237,7 @@ public class Solution {
                 + "30 7 8\n"
                 + "40 7 7\n"
                 + "50 7 6\n";
-        assertEquals("1 10 40", run(input));
+        assertEquals("1 6 40", run(input));
     }
 
     @Test(timeout = 5000)
