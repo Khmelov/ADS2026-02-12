@@ -1,0 +1,27 @@
+cat chases mouse in garden
+page
+dog chases cat in yard
+page
+mouse hides under floor
+page
+garden grows green grass
+page
+yard has brown fence
+page
+cat sleeps on warm mat
+query
+cat
+page
+chases
+query
+cat chases
+query
+mouse garden
+query
+green grass
+query
+dog cat mouse
+query
+warm mat cat
+query
+fence
