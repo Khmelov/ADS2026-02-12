@@ -8,43 +8,49 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.StringTokenizer;
 
-public class Main {
-    private static final BufferedReader input =
-            new BufferedReader(new InputStreamReader(System.in));
-    private static StringTokenizer tokens = new StringTokenizer("");
-
-    private static int nextInt() throws IOException {
-        while (!tokens.hasMoreTokens()) {
-            tokens = new StringTokenizer(input.readLine());
-        }
-        return Integer.parseInt(tokens.nextToken());
-    }
+public class Solution {
 
     public static void main(String[] args) throws IOException {
-        int n = nextInt();
-        int m = nextInt();
-        int rootCount = nextInt();
-        int suspect = nextInt();
+        BufferedReader input = new BufferedReader(new InputStreamReader(System.in));
+        StringTokenizer[] tokens = { new StringTokenizer("") };
+
+        int n = nextInt(input, tokens);
+        int m = nextInt(input, tokens);
+        int rootCount = nextInt(input, tokens);
+        int suspect = nextInt(input, tokens);
 
         int[] size = new int[n + 1];
         for (int i = 1; i <= n; i++) {
-            size[i] = nextInt();
+            size[i] = nextInt(input, tokens);
         }
+
         int[] roots = new int[rootCount];
         for (int i = 0; i < rootCount; i++) {
-            roots[i] = nextInt();
+            roots[i] = nextInt(input, tokens);
         }
+
         List<List<Integer>> graph = new ArrayList<>(n + 1);
         for (int i = 0; i <= n; i++) {
             graph.add(new ArrayList<>());
         }
         for (int i = 0; i < m; i++) {
-            int from = nextInt();
-            int to = nextInt();
+            int from = nextInt(input, tokens);
+            int to = nextInt(input, tokens);
             graph.get(from).add(to);
         }
 
         System.out.println(retainedBytes(graph, size, roots, suspect));
+    }
+
+    private static int nextInt(BufferedReader input, StringTokenizer[] tokens) throws IOException {
+        while (!tokens[0].hasMoreTokens()) {
+            String line = input.readLine();
+            if (line == null) {
+                throw new IOException("Unexpected end of input");
+            }
+            tokens[0] = new StringTokenizer(line);
+        }
+        return Integer.parseInt(tokens[0].nextToken());
     }
 
     public static long retainedBytes(List<List<Integer>> graph, int[] size,
