@@ -20,8 +20,8 @@ public class SourceScannerA {
 
         if (!Files.exists(srcPath)) return;
 
-        // Параллельный обход и фильтрация
-        List<Path> javaFiles;
+
+        List<Path> javaFiles; // параллел обход и фильтрац
         try (Stream<Path> stream = Files.walk(srcPath)) {
             javaFiles = stream
                     .filter(Files::isRegularFile)
@@ -33,21 +33,21 @@ public class SourceScannerA {
                     .collect(Collectors.toList());
         }
 
-        // Параллельная обработка файлов
-        List<Result> results = javaFiles.parallelStream()
+
+        List<Result> results = javaFiles.parallelStream() // паралл обработк файлов
                 .map(p -> processFile(p, srcPath))
                 .filter(Objects::nonNull)
                 .collect(Collectors.toList());
 
-        // Сортировка
-        results.sort((a, b) -> {
+
+        results.sort((a, b) -> { // сортир
             int cmp = Long.compare(a.size, b.size);
             if (cmp != 0) return cmp;
             return a.path.compareTo(b.path);
         });
 
-        // Вывод
-        for (Result r : results) {
+
+        for (Result r : results) { // вывод
             System.out.println(r.size + " " + r.path);
         }
     }
@@ -60,18 +60,18 @@ public class SourceScannerA {
 
     private static Result processFile(Path p, Path srcPath) {
         try {
-            // Быстрое чтение
+            // быстрое чтение
             byte[] bytes = Files.readAllBytes(p);
             String text = new String(bytes, StandardCharsets.UTF_8);
 
-            // Пропускаем тесты
+            // пропускаем тесты
             if (text.contains("@Test") || text.contains("org.junit.Test")) {
                 return null;
             }
 
-            // Удаляем package и импорты
+            // удаляем package и импорты
             text = removePackageAndImports(text);
-            // Обрезаем <33
+            // обрезаем <33
             text = trimWhitespace(text);
 
             byte[] outBytes = text.getBytes(StandardCharsets.UTF_8);
@@ -79,7 +79,7 @@ public class SourceScannerA {
 
             return new Result(outBytes.length, rel);
         } catch (Exception e) {
-            return null; // Пропускаем битые файлы
+            return null; // пропускаем битые файлы
         }
     }
 
