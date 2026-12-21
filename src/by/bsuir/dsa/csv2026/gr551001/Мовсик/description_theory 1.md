@@ -1,39 +1,69 @@
-## Analysis and mathematical proof
+# Mathematical Justification
 
-This is an impartial game with a normal completion rule (whoever can't walk loses), consisting of $N$ independent subgames (obelisks). By the Sprague—Grundy theorem, we can calculate the Grundy function $g(X)$ for each obelisk independently, and then find the XOR sum of all values.:
+## 1. Introduction to the Nim Game
+
+The game is **impartial** (both players have the same moves available), **finite** (each move reduces one of the numbers), and the player who cannot make a move loses. Each obelisk forms an independent subgame, so the **Sprague–Grundy theorem** applies:
 
 $$
-S = g(A_1) + g(A_2) + ... + g(A_N)
+S = g(A_1) \oplus g(A_2) \oplus \ldots \oplus g(A_N),
 $$
 
-If S != 0, the first player (**Alice**) has a winning strategy, otherwise the second (**Bob**) has a winning strategy.
+where $\oplus$ denotes the bitwise exclusive “or” (XOR).
 
-### Finding patterns for $g(X)$
+- If $S \ne 0$, **Alice** wins..
+- If $S = 0$, **Bob** wins.
 
-Since $A_i$ reaches $10^{18}$, it is impossible to calculate $g(X)$ using ordinary dynamic programming. Let's calculate the first few values manually using the $\text{mex}$ function (the minimum non-negative integer missing from the set):
+.The Grundy function is equal to the minimum non-negative integer that is not among the values of positions achievable in one move:
 
-* $g(0) = 0$ (no moves)
-* $g(1) = \text{mex}(\{g(0)\}) = \text{mex}(\{0\}) = 1$
-* $g(2) = \text{mex}(\{g(1), g(1)\}) = \text{mex}(\{1\}) = 0$
-* $g(3) = \text{mex}(\{g(2)\}) = \text{mex}(\{0\}) = 1$
-* $g(4) = \text{mex}(\{g(3), g(2)\}) = \text{mex}(\{1, 0\}) = 2$
-* $g(5) = \text{mex}(\{g(4)\}) = \text{mex}(\{2\}) = 0$
-* $g(6) = \text{mex}(\{g(5), g(3)\}) = \text{mex}(\{0, 1\}) = 2$
-* $g(7) = \text{mex}(\{g(6)\}) = \text{mex}(\{2\}) = 0$
-* $g(8) = \text{mex}(\{g(7), g(4)\}) = \text{mex}(\{0, 2\}) = 1$
-
-Hence, a strict recurrent pattern is derived for all $X\ge 4$:
-
-1. **If $X$ is odd ($X\ge 5$):**
-   The only available move leads to an even number of $X - 1$. By induction, it is easy to show that for any even $Y\ge4$, $g(Y)\in\{1, 2\}$ holds, which means $g(Y)\neq 0$. Therefore:
-   $$
-   g(X) = \text{mex}(\{g(X-1)\}) = 0
-   $$
-
-2. **If $X$ is even ($X\ge 4$):**
-   We can move to the odd number $X - 1$ (where $g(X-1) = 0$) and to the number $X/2$. Means:
 $$
-   g(X) = \text{mex}(\{0, g(X / 2)\}) = \begin{cases} 1, & \text{if } g(X / 2) \neq 1 \\ 2, & \text{if } g(X / 2) = 1 \end{cases}
-   $$
+g(X) = \text{mex}\{\, g(Y) \mid X \to Y \,\}, \qquad g(0) = 0.
+$$
 
-Thus, the value of the Grundy function for any number up to $10^{18}$ is calculated in just $\mathcal{O}(\log X)$ steps!
+## 2. Initial values
+
+| $X$ | Available moves | $g$ values after a move | $g(X)$ |
+|---|---|---|---|
+| 0 | no | $\varnothing$ | **0** |
+| 1 | 0 | $\{0\}$ | **1** |
+| 2 | 1 | $\{1\}$ | **0** |
+| 3 | 2 | $\{0\}$ | **1** |
+| 4 | 3, 2 | $\{1, 0\}$ | **2** |
+
+## 3. General case ($X \ge 5$)
+
+**Statement.** For all $X \ge 5$:
+
+$$
+g(X) =
+\begin{cases}
+0, & X \text{ is odd}, \\
+1, & X \text{ is even and } g(X/2) \ne 1, \\
+2, & X \text{ is even and } g(X/2) = 1.
+\end{cases}
+$$
+
+**Proof:** We will proceed by induction on $X$. Note that $g(4) = 2$.
+
+**Case 1: $X$ is odd.** The only possible move is to $X - 1$. This is an even number not less than 4. By the base case (for $X - 1 = 4$) or by the induction assumption, $g(X-1) \in \{1, 2\}$. Therefore, there is no zero among the achievable values:
+
+$$
+g(X) = \text{mex}\{g(X-1)\} = 0.
+$$
+
+**Case 2: $X$ is even.** Here, $X \ge 6$, and moves to $X - 1$ and $X / 2$ are possible. The number $X - 1$ is odd and not less than 5, so $g(X-1) = 0$. Therefore,
+
+$$
+g(X) = \text{mex}\{0,\; g(X/2)\}.
+$$
+
+If $g(X/2) = 1$, then $g(X) = 2$. Otherwise, there is no unit in the set, and $g(X) = 1$. The statement is proven. $\blacksquare$
+
+## 4. Algorithm complexity
+
+For $X \le 4$, the answer is taken from the table; for odd $X \ge 5$, it is immediately equal to zero. For even $X \ge 6$, a recursive transition to $X / 2$ is performed, i.e., the argument is halved each time.
+
+- Time to compute one value: $\mathcal{O}(\log X)$.
+- Total time: $\mathcal{O}(N \log A_{\max})$.
+- Additional memory: $\mathcal{O}(\log A_{\max})$ for the recursion stack.
+
+For $N = 10^5$ and $A_i \le 10^{18}$, this is no more than $6 \cdot 10^6$ steps.
