@@ -1,5 +1,5 @@
 package by.it.group510901.dezinskaa.lesson15;
-
+//вывод группами файлы почти одинаков после очистк
 import java.io.File;
 import java.io.IOException;
 import java.nio.charset.StandardCharsets;
@@ -10,15 +10,15 @@ import java.util.*;
 import java.util.stream.Collectors;
 import java.util.stream.Stream;
 
-/**
- * Цепочка оптимизаций (по убыванию эффекта):
- *   1. одинаковые файлы не сравниваются вообще.
- *   2. отсекает пары, где dist > K.
- *   4. |len(a)-len(b)| >= K - заведомо не копия.
- */
+
+    //Цепочка оптимизаций (по убыванию эффекта):
+    // 1. одинаковые файлы не сравниваются вообще.
+    // 2. отсекает пары, где dist > K.
+    // 4. |len(a)-len(b)| >= K - заведомо не копия.
+
 public class SourceScannerC {
 
-    private static final int K = 10;
+    private static final int K = 10; //порог расс левенштейна
     private static final int Q = 3;
 
     public static void main(String[] args) throws Exception {
@@ -39,13 +39,13 @@ public class SourceScannerC {
                     .collect(Collectors.toList());
         }
 
-        // 1. Параллельно читаем + чистим.
+        // 1. параллельно читаем + чистим.
         List<FileData> raw = javaFiles.parallelStream()
                 .map(p -> processFile(p, srcPath))
                 .filter(Objects::nonNull)
                 .collect(Collectors.toList());
 
-        // 2. Дедупликация. Файлы с одинаковым очищенным текстом
+        // 2. дедупликация. файлы с одинаковым очищенным текстом
         Map<String, List<String>> textToPaths = new HashMap<>();
         for (FileData fd : raw) {
             textToPaths.computeIfAbsent(fd.text, k -> new ArrayList<>()).add(fd.path);
@@ -54,7 +54,7 @@ public class SourceScannerC {
         List<String> uniq = new ArrayList<>(textToPaths.keySet());
         int U = uniq.size();
 
-        // 3. Препроцессинг. Считаем длины и триграммы один раз на уникальный текст,
+        // 3. препроцессинг. считаем длины и триграммы один раз на уникальный текст,
         //    а не на каждую пару.
         int[] lens = new int[U];
         int[][] tri = new int[U][];
@@ -64,13 +64,13 @@ public class SourceScannerC {
             tri[i] = computeTrigrams(t);
         }
 
-        // Сортируем индексы по длине, чтобы включить early break:
+        // сорт индексы по длине, чтобы включить early break:
         // если len_b - len_a >= K, то dist(a,b) >= K (нижняя оценка через разницу длин).
         Integer[] order = new Integer[U];
         for (int i = 0; i < U; i++) order[i] = i;
         Arrays.sort(order, Comparator.comparingInt(i -> lens[i]));
 
-        // 4. Поиск копий. Список смежности уникальных текстов.
+        // 4. поиск копий. список смежности уникальных текстов.
         //    а HashSet под локом убивает масштабирование.
         List<Set<Integer>> adj = new ArrayList<>(U);
         for (int i = 0; i < U; i++) adj.add(new HashSet<>());
@@ -79,14 +79,13 @@ public class SourceScannerC {
             int i = order[oi];
             for (int oj = oi + 1; oj < U; oj++) {
                 int j = order[oj];
-                // Разница длин >= K - заведомо не копия, дальше смысла нет.
+                // разница длин >= K - заведомо не копия
                 if (lens[j] - lens[i] >= K) break;
 
-                // q-gram фильтр: O(n+m) merge отсортированных триграмм.
-                // Отсекает ~99% пар гарантированно (без единого DP).
+                //проверк по кусочк
                 if (!passesQGram(tri[i], lens[i], tri[j], lens[j])) continue;
 
-                // Только для прошедших фильтр — banded Левенштейн.
+                // только для прошедших фильтр - Левенштейн.
                 if (levenshteinBanded(uniq.get(i), uniq.get(j), K) < K) {
                     adj.get(i).add(j);
                     adj.get(j).add(i);
@@ -94,10 +93,10 @@ public class SourceScannerC {
             }
         }
 
-        // 5. Сборка результата в TreeMap → автоматическая лексикографическая сортировка.
+        // 5. сборка резов в TreeMap, автоматич лексикограф сорт
         Map<String, TreeSet<String>> result = new TreeMap<>();
 
-        // 5a. Внутригрупповые копии (dist=0). Один бакет из m файлов даёт m*(m-1) пар.
+        // внутригруп копии, для кажд ф запис в итог слов спис всех точн знач
         for (int u = 0; u < U; u++) {
             List<String> paths = textToPaths.get(uniq.get(u));
             if (paths.size() > 1) {
@@ -108,8 +107,7 @@ public class SourceScannerC {
             }
         }
 
-        // 5b. Межгрупповые. Один результат (u~v) разворачивается в |A|×|B| пар:
-        //     каждый файл из бакета u копия каждого файла из бакета v.
+        // межгрупп. добав в итог табл result связи межд похож текст, найден ранее в списке смежн
         for (int u = 0; u < U; u++) {
             if (adj.get(u).isEmpty()) continue;
             List<String> A = textToPaths.get(uniq.get(u));
@@ -119,46 +117,38 @@ public class SourceScannerC {
             }
         }
 
-        // 6. Вывод. TreeMap + TreeSet уже отсортированы.
+        // 6. вывод. каждый файл и под ним все пути его коп
         for (Map.Entry<String, TreeSet<String>> e : result.entrySet()) {
             System.out.println(e.getKey());
             for (String p : e.getValue()) System.out.println(p);
         }
     }
 
-    /** Путь + очищенный текст файла. */
+   // путь + очищенный текст файла
     static class FileData {
         String path, text;
         FileData(String p, String t) { path = p; text = t; }
     }
 
-    /**
-     * Чтение + очистка одного файла.
-     * Возвращает null, если файл — тест, битый (MalformedInputException) или не читается.
-     */
-    private static FileData processFile(Path p, Path srcPath) {
+
+    private static FileData processFile(Path p, Path srcPath) { //чит ф и очищает
         try {
             byte[] bytes = Files.readAllBytes(p);
-            // MalformedInputException тут не вылетит: new String с UTF_8 заменяет
-            // битые байты на '?'. Если нужно строго — использовать CharsetDecoder
-            // с CodingErrorAction.REPORT и ловить, но для скорости — так.
+
             String text = new String(bytes, StandardCharsets.UTF_8);
             if (text.contains("@Test") || text.contains("org.junit.Test")) return null;
 
             text = removePackageAndImports(text);
             text = removeComments(text);
-            text = replaceWhitespace(text).trim(); // <33 → пробел, потом trim
+            text = replaceWhitespace(text).trim(); // <33 - пробел, потом trim
 
             return new FileData(srcPath.relativize(p).toString(), text);
         } catch (Exception e) {
-            return null; // I/O, кодировки и всё остальное — скип
+            return null;
         }
     }
 
-    /**
-     * Удаление строк package/import. O(n) — один проход, без создания подстрок.
-     * Проверяем префикс построчно через startsWithTrimmed (пропуская ведущие пробелы).
-     */
+
     private static String removePackageAndImports(String text) {
         StringBuilder sb = new StringBuilder(text.length());
         int i = 0, n = text.length();
@@ -179,10 +169,7 @@ public class SourceScannerC {
         return sb.toString();
     }
 
-    /**
-     * Проверка "строка [from,to) начинается с prefix после отступа".
-     * Без substring/strip — чтобы не плодить объекты на каждой строке файла.
-     */
+    //провер с чего начин строчка, без выде памяти
     private static boolean startsWithTrimmed(String s, int from, int to, String prefix) {
         int i = from;
         while (i < to && s.charAt(i) <= 32) i++;
@@ -194,12 +181,7 @@ public class SourceScannerC {
         return true;
     }
 
-    /**
-     * Удаление комментариев за один проход (FSM).
-     * Учитываем строковые/символьные литералы и экранирование, чтобы не срезать
-     * "//" внутри строки. После однострочного комментария оставляем '\n',
-     * чтобы не склеивать соседние строки кода.
-     */
+    // вырез комменты
     private static String removeComments(String text) {
         StringBuilder sb = new StringBuilder(text.length());
         int n = text.length();
@@ -231,13 +213,13 @@ public class SourceScannerC {
         return sb.toString();
     }
 
-    /** Все символы <33 (управляющие, пробелы, табы, \r, \n) → ' '. */
+    //замент на обычн пробелы
     private static String replaceWhitespace(String text) {
         char[] a = text.toCharArray();
         for (int i = 0; i < a.length; i++) if (a[i] < 33) a[i] = ' ';
         return new String(a);
     }
-
+    //нарез на 3 симв, превращ в числа и возрац отсорт масс
     private static int[] computeTrigrams(String s) {
         int n = s.length();
         if (n < Q) return new int[0];
@@ -249,20 +231,11 @@ public class SourceScannerC {
         return h;
     }
 
-    /**
-     * q-gram фильтр (лемма Укконена):
-     * если dist(a,b) <= K, то |common_qgrams| >= maxLen - q*(K+1) + 1.
-     * Обратное неверно, но нам важна именно гарантия: если не прошли порог —
-     * dist точно > K, Левенштейн можно не запускать.
-     *
-     * Merge двух отсортированных массивов триграмм, O(n+m).
-     * Ранний выход: если даже при "идеальном" продолжении (все оставшиеся совпадут)
-     * порог не набирается — сразу false.
-     */
+    //быстр филтр по триграммам , могут ли иметь меньше К отличий
     private static boolean passesQGram(int[] a, int lenA, int[] b, int lenB) {
         int maxLen = Math.max(lenA, lenB);
         int required = maxLen - Q * (K + 1) + 1;
-        if (required <= 0) return true; // слишком короткие — фильтр не применим
+        if (required <= 0) return true; // слишком короткие - фильтр не применим
         if (a.length < required || b.length < required) return false;
 
         int common = 0, i = 0, j = 0;
@@ -276,26 +249,16 @@ public class SourceScannerC {
         return common >= required;
     }
 
-    /**
-     * Banded Levenshtein: считаем DP только в полосе |i-j| <= K.
-     * Вне полосы ставим K (заведомо >= порога) — эти значения не влияют на ответ,
-     * так как ищем только "dist < K".
-     *
-     * Сложность O(n·K) вместо O(n·m): для n=m=1000 и K=10 это 10k операций вместо 1M (~100×).
-     * Память — два массива по min(n,m)+1 (rolling rows).
-     *
-     * Ранний выход: если в текущей строке min >= K, дальше расстояние уже не уменьшится
-     * (все пути ведут через эту строку) — возвращаем K.
-     */
+    // вычисляет расст левенш между строк, прерыв расчет как только >= к
     private static int levenshteinBanded(String a, String b, int k) {
         int n = a.length(), m = b.length();
         if (Math.abs(n - m) >= k) return k; // нижняя оценка через разницу длин
-        // Делаем b короткой — массивы DP по min(n,m)
+        // Делаем b короткой - массивы DP по min(n,m)
         if (m > n) { String t = a; a = b; b = t; int x = n; n = m; m = x; }
 
         int[] prev = new int[m + 1];
         int[] curr = new int[m + 1];
-        // Вне полосы — k
+        // Вне полосы - k
         for (int j = 0; j <= m; j++) prev[j] = (j <= k) ? j : k;
 
         for (int i = 1; i <= n; i++) {

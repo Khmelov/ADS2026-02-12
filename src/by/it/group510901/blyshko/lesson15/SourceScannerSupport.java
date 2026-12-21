@@ -30,7 +30,6 @@ final class SourceScannerSupport {
                     if (removeComments && !singleLine) text = removeEmptyLines(text);
                     sources.add(new Source(root.relativize(path).toString(), text));
                 } catch (IOException ignored) {
-                    // В том числе MalformedInputException: пропускаем нечитаемый файл.
                 }
             }
         }
@@ -51,7 +50,6 @@ final class SourceScannerSupport {
         System.out.print(output);
     }
 
-    // Один проход: комментарии и литералы разбираются отдельно от ключевых слов.
     static String clean(String text, boolean removeComments) {
         StringBuilder result = new StringBuilder(text.length());
         boolean declaration = false;
@@ -95,7 +93,6 @@ final class SourceScannerSupport {
                 String token = text.substring(start, i);
                 if (token.equals("package") || token.equals("import")) {
                     declaration = true;
-                    // Убираем отступ перед удаляемой строкой, но не предыдущий код.
                     while (!result.isEmpty()) {
                         char last = result.charAt(result.length() - 1);
                         if (last == '\n' || last == '\r' || last > 32) break;

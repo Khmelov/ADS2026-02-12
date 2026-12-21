@@ -1,3 +1,4 @@
+
 package by.it.group551001.maxim_belyak.lesson15;
 
 import java.io.BufferedReader;
@@ -26,19 +27,23 @@ public class SourceScannerA {
     }
 
     public static void main(String[] args) {
-        String src = System.getProperty("user.dir")
-                + File.separator + "src" + File.separator;
-        Path srcPath = Paths.get(src);
+        Path srcPath = Paths.get(
+                System.getProperty("user.dir"),
+                "src"
+        );
 
         if (!Files.exists(srcPath) || !Files.isDirectory(srcPath)) {
             return;
         }
+
         List<Path> javaFiles = new ArrayList<>();
+
         try {
             Files.walkFileTree(srcPath, new SimpleFileVisitor<>() {
                 @Override
                 public FileVisitResult visitFile(Path file, BasicFileAttributes attrs) {
-                    if (attrs.isRegularFile() && file.getFileName().toString().endsWith(".java")) {
+                    if (attrs.isRegularFile()
+                            && file.getFileName().toString().endsWith(".java")) {
                         javaFiles.add(file);
                     }
                     return FileVisitResult.CONTINUE;
@@ -54,8 +59,10 @@ public class SourceScannerA {
         }
 
         List<ScannedFile> results = new ArrayList<>();
+
         for (Path file : javaFiles) {
             String content = readFileIgnoringMalformedInput(file);
+
             if (content == null) {
                 continue;
             }
@@ -65,10 +72,16 @@ public class SourceScannerA {
                 continue;
             }
 
-            String withoutPackageAndImports = removePackageAndImportsLinear(content);
-            String trimmed = trimControlAndWhitespace(withoutPackageAndImports);
+            String withoutPackageAndImports =
+                    removePackageAndImportsLinear(content);
+
+            String trimmed =
+                    trimControlAndWhitespace(withoutPackageAndImports);
+
+            byte[] utf8Bytes = trimmed.getBytes(StandardCharsets.UTF_8);
 
             String relativePath = srcPath.relativize(file).toString();
+
             results.add(new ScannedFile(relativePath, utf8Bytes.length));
         }
 
@@ -88,14 +101,20 @@ public class SourceScannerA {
                 .onUnmappableCharacter(CodingErrorAction.IGNORE);
 
         StringBuilder sb = new StringBuilder();
+
         try (InputStream in = Files.newInputStream(file);
-             Reader reader = new BufferedReader(new InputStreamReader(in, decoder))) {
+             Reader reader = new BufferedReader(
+                     new InputStreamReader(in, decoder))) {
+
             char[] buffer = new char[4096];
             int read;
+
             while ((read = reader.read(buffer)) != -1) {
                 sb.append(buffer, 0, read);
             }
+
             return sb.toString();
+
         } catch (MalformedInputException e) {
             return null;
         } catch (IOException e) {
@@ -103,22 +122,24 @@ public class SourceScannerA {
         }
     }
 
-    /**
-     * Удаляет строки с package и import за один линейный проход O(n).
-     */
+    // Удаляет строки с package и import за один линейный проход O(n).
     private static String removePackageAndImportsLinear(String text) {
         int n = text.length();
         StringBuilder result = new StringBuilder(n);
 
         int lineStart = 0;
+
         while (lineStart <= n) {
             int lineEnd = text.indexOf('\n', lineStart);
+
             if (lineEnd == -1) {
                 lineEnd = n;
             }
 
             int contentStart = lineStart;
-            while (contentStart < lineEnd && text.charAt(contentStart) < 33) {
+
+            while (contentStart < lineEnd
+                    && text.charAt(contentStart) < 33) {
                 contentStart++;
             }
 
@@ -127,6 +148,7 @@ public class SourceScannerA {
 
             if (!isPackage && !isImport) {
                 result.append(text, lineStart, lineEnd);
+
                 if (lineEnd < n) {
                     result.append('\n');
                 }
@@ -135,15 +157,14 @@ public class SourceScannerA {
             if (lineEnd == n) {
                 break;
             }
+
             lineStart = lineEnd + 1;
         }
 
         return result.toString();
     }
 
-    /**
-     * Удаляет все символы с кодом < 33 в начале и конце строки.
-     */
+    // Удаляет символы с кодом меньше 33 в начале и конце строки.
     private static String trimControlAndWhitespace(String text) {
         int start = 0;
         int end = text.length();
@@ -151,6 +172,7 @@ public class SourceScannerA {
         while (start < end && text.charAt(start) < 33) {
             start++;
         }
+
         while (end > start && text.charAt(end - 1) < 33) {
             end--;
         }
