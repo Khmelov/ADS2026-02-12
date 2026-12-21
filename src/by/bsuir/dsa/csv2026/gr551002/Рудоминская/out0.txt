@@ -1,0 +1,2 @@
+950
+postgres-db billing-service redis-cache auth-service api-gateway
