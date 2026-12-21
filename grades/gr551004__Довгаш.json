@@ -1,0 +1,19 @@
+{
+  "schema":"4",
+  "group":"gr551004",
+  "student":"Довгаш",
+  "plagiarism_flag":"",
+  "doc_score":"32",
+  "clarity":"4",
+  "io_rules_and_limits":"4",
+  "theory_relevance":"5",
+  "originality":"4",
+  "en_ru_consistency":"5",
+  "task_length":"5",
+  "task_markdown":"5",
+  "truncated":"",
+  "final_score_10":"5.49",
+  "tests_passed":"0",
+  "test_status":"FAIL",
+  "test_detail":"rc=1 1) case1(by.bsuir.dsa.csv2026.gr551004.Довгаш.Solution_gr551004_Довгаш_Test) | java.lang.reflect.InvocationTargetException | Caused by: java.lang.NullPointerException: Cannot invoke \"String.length()\" because \"str\" is null"
+}
