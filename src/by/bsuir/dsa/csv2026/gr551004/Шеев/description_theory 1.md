@@ -1,17 +1,35 @@
-Segment Tree with Lazy Propagation
+# Short Theory: Segment Tree with Lazy Propagation
 
-A segment tree is a data structure designed to process queries over contiguous ranges of an array efficiently. Each tree node represents a specific segment and stores the maximum value among the elements in that segment.
+## Data structure
 
-To make range updates more efficient, the Lazy Propagation technique is used. Instead of modifying every element in the selected range, the corresponding tree node is updated, and the pending operation is stored in a special lazy field. This postpones changes to child nodes until they are needed for a subsequent query or update.
+The segment tree stores the maximum for the interval represented by each node. For a node $v$ with children $L$ and $R$, the invariant is:
 
-When accessing child nodes, the pending update is transferred to them using the push operation. After processing the children, the parent node is recalculated as the maximum of its children's values.
+$$
+max[v]=\\max(max[L],max[R])
+$$
 
-The solution supports two operations:
+To avoid visiting every element when adding $x$ to a range, the tree uses a lazy value `lazy[v]`. It means that the update has already been included in $max[v]`, but has not yet been passed to the children.
 
-Range update: add a specified value to every element in a given range.
+When an update fully covers a node, perform:
 
-Maximum query: find the maximum value within a given range.
+$$
+max[v]\\mathrel{+}=x,\\qquad lazy[v]\\mathrel{+}=x
+$$
 
-Building the segment tree takes (O(N)) time, while each range update and maximum query takes (O(\log N)) time. The memory complexity is (O(N)).
+Before descending into a partially covered node, propagate its pending value to both children. After the recursive updates, recompute the parent's maximum from its children.
 
-Therefore, a segment tree with lazy propagation provides an efficient way to perform range modifications and retrieve information about array segments without traversing every element.
+## Correctness
+
+The maximum stored at a node always includes every update that fully covered its interval. If an update fully covers a node, adding the same $x$ to every element increases that interval's maximum by exactly $x$. For partial coverage, pending updates are propagated before descending; recursive calls then correctly modify the affected parts. Recomputing the parent as the maximum of its children restores the invariant.
+
+A maximum query also propagates pending updates before descending. A fully covered node already stores the answer in `max[v]`; when a query intersects both children, the larger child answer is returned. Therefore, every query returns the maximum of the current values in the requested range.
+
+## Complexity
+
+Building the tree takes $O(N)$ time. Each range update and each maximum query visits $O(\\log N)$ nodes, so all operations take:
+
+$$
+O(N+Q\\log N)
+$$
+
+The tree and lazy arrays use $O(N)$ additional memory. The implementation uses Java `long`, because accumulated updates may exceed the range of a 32-bit integer.
