@@ -19,3 +19,10 @@ Output a single integer — the minimum possible value of the maximum total size
 - Use 64-bit integer types (e.g., `long long` in C++, `long` in Java; in Python, `int` supports large values automatically).
 - **Time limit:** 1.0s
 - **Memory limit:** 256 MB
+## Examples
+**Input:**
+4 2
+2 4 5 7
+**Output:**
+11
+*Explanation:* The optimal partition for $K=2$: the first worker takes `[2, 4, 5]` (sum $11$), the second takes `[7]` (sum $7$). The maximum is $11$. If partitioned as `[2, 4]` and `[5, 7]`, the maximum would be $12$.
