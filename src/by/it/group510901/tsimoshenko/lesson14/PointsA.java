@@ -54,7 +54,7 @@ public class PointsA {
         for (int i = 0; i < n; i++) {
             if (find(i) == i) sizes.add(size[i]);
         }
-        Collections.sort(sizes);
+        sizes.sort(Collections.reverseOrder());
 
         StringBuilder sb = new StringBuilder();
         for (int i = 0; i < sizes.size(); i++) {
