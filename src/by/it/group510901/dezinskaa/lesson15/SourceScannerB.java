@@ -36,7 +36,7 @@ public class SourceScannerB {
                 .filter(Objects::nonNull)
                 .collect(Collectors.toList());
 
-        results.sort((a, b) -> {
+        results.sort((a, b) -> { // растав по озр размер один разм раств по путям
             int cmp = Long.compare(a.size, b.size);
             if (cmp != 0) return cmp;
             return a.path.compareTo(b.path);
@@ -47,7 +47,7 @@ public class SourceScannerB {
         }
     }
 
-    static class Result {
+    static class Result {//разм и путь
         long size;
         String path;
         Result(long size, String path) { this.size = size; this.path = path; }
@@ -135,8 +135,8 @@ public class SourceScannerB {
         return text.substring(start, end);
     }
 
-    // Быстрое удаление пустых строк без split
-    private static String removeEmptyLinesFast(String text) {
+
+    private static String removeEmptyLinesFast(String text) { // удален пустых строк без split
         StringBuilder sb = new StringBuilder(text.length());
         int n = text.length();
         int i = 0;
@@ -144,7 +144,7 @@ public class SourceScannerB {
             int lineStart = i;
             while (i < n && text.charAt(i) != '\n') i++;
             int lineEnd = i;
-            // Проверяем, есть ли в строке непробельные символы
+            // провер, есть ли в строке непробел символ
             boolean hasContent = false;
             for (int j = lineStart; j < lineEnd; j++) {
                 if (text.charAt(j) > 32) { hasContent = true; break; }
