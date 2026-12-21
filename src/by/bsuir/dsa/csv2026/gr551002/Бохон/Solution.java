@@ -2,13 +2,16 @@ package by.bsuir.dsa.csv2026.gr551002.Бохон;
 
 import org.junit.Test;
 
+import java.io.BufferedReader;
 import java.io.ByteArrayInputStream;
 import java.io.ByteArrayOutputStream;
 import java.io.IOException;
 import java.io.InputStream;
+import java.io.InputStreamReader;
 import java.io.PrintStream;
 import java.nio.charset.StandardCharsets;
 import java.util.Arrays;
+import java.util.StringTokenizer;
 
 import static org.junit.Assert.assertEquals;
 
@@ -73,47 +76,30 @@ public class Solution {
     }
 
     static class FastScanner {
-        private final InputStream in;
-        private final byte[] buffer = new byte[1 << 16];
-        private int ptr = 0;
-        private int len = 0;
+        private final BufferedReader br;
+        private StringTokenizer st;
 
         FastScanner(InputStream in) {
-            this.in = in;
+            br = new BufferedReader(new InputStreamReader(in, StandardCharsets.UTF_8));
         }
 
-        private int readByte() throws IOException {
-            if (ptr >= len) {
-                len = in.read(buffer);
-                ptr = 0;
-                if (len <= 0) {
-                    return -1;
+        String next() throws IOException {
+            while (st == null || !st.hasMoreTokens()) {
+                String line = br.readLine();
+                if (line == null) {
+                    return null;
                 }
+                st = new StringTokenizer(line);
             }
-            return buffer[ptr++];
+            return st.nextToken();
         }
 
         int nextInt() throws IOException {
-            int c;
-            do {
-                c = readByte();
-                if (c == -1) {
-                    return Integer.MIN_VALUE;
-                }
-            } while (c <= ' ');
-
-            int sign = 1;
-            if (c == '-') {
-                sign = -1;
-                c = readByte();
+            String token = next();
+            if (token == null) {
+                return Integer.MIN_VALUE;
             }
-
-            int val = 0;
-            while (c > ' ') {
-                val = val * 10 + (c - '0');
-                c = readByte();
-            }
-            return val * sign;
+            return Integer.parseInt(token);
         }
     }
 
@@ -124,21 +110,29 @@ public class Solution {
             return;
         }
         int m = scanner.nextInt();
+        if (m == Integer.MIN_VALUE) {
+            return;
+        }
 
         Edge[] edges = new Edge[m];
+        int actualEdges = 0;
         for (int i = 0; i < m; i++) {
             int u = scanner.nextInt();
             int v = scanner.nextInt();
             int w = scanner.nextInt();
-            edges[i] = new Edge(u, v, w);
+            if (u == Integer.MIN_VALUE || v == Integer.MIN_VALUE || w == Integer.MIN_VALUE) {
+                break;
+            }
+            edges[actualEdges++] = new Edge(u, v, w);
         }
 
-        Arrays.sort(edges);
+        Arrays.sort(edges, 0, actualEdges);
 
         DSU dsu = new DSU(n);
         long totalCost = 0L;
 
-        for (Edge e : edges) {
+        for (int i = 0; i < actualEdges; i++) {
+            Edge e = edges[i];
             if (dsu.unite(e.u, e.v)) {
                 totalCost += e.w;
                 if (dsu.components == 1) {
