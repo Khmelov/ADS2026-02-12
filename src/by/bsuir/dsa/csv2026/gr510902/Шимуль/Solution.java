@@ -58,9 +58,9 @@ public class Solution {
         StringBuilder out = new StringBuilder();
         for (int i = 0; i < q && sc.hasNext(); i++) {
             String cmd = sc.next();
-            if ("LINK".equals(cmd)) out.append(dsu.link(sc.nextInt(), sc.nextInt())).append(' ');
-            else if ("CHECK".equals(cmd)) out.append(dsu.check(sc.nextInt(), sc.nextInt())).append(' ');
-            else if ("SIZE".equals(cmd)) out.append(dsu.size(sc.nextInt())).append(' ');
+            if ("LINK".equals(cmd)) out.append(dsu.link(sc.nextInt(), sc.nextInt())).append('\n');
+            else if ("CHECK".equals(cmd)) out.append(dsu.check(sc.nextInt(), sc.nextInt())).append('\n');
+            else if ("SIZE".equals(cmd)) out.append(dsu.size(sc.nextInt())).append('\n');
         }
         return out.toString().trim();
     }
@@ -88,7 +88,7 @@ public class Solution {
     }
 
     private void assertCase(String expected, String input) throws Exception {
-        assertEquals(expected.trim(), run(input));
+        assertEquals(expected.trim(), run(input).replace('\n', ' '));
     }
 
     @Test public void t01() throws Exception { assertCase("1", "1 1 SIZE 1"); }
