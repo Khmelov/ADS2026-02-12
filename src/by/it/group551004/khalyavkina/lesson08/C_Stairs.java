@@ -1,6 +1,8 @@
-package lesson08;
+package by.it.group551004.khalyavkina.lesson08;
 
+import java.io.FileInputStream;
 import java.io.FileNotFoundException;
+import java.io.UncheckedIOException;
 import java.io.InputStream;
 import java.util.Scanner;
 
@@ -34,11 +36,24 @@ Sample Output 3:
 public class C_Stairs {
 
     int getMaxSum(InputStream stream ) {
+        // Резервное чтение, если IDE не скопировала ресурс в каталог сборки.
+        if (stream == null) {
+            try {
+                stream = new FileInputStream(
+                        "src/by/it/group551004/khalyavkina/lesson08/dataC.txt");
+            } catch (FileNotFoundException e) {
+                throw new UncheckedIOException(e);
+            }
+        }
         Scanner scanner = new Scanner(stream);
-        int n=scanner.nextInt();
-        int stairs[]=new int[n];
+        int n = scanner.nextInt();
+        int[] stairs = new int[n];
         for (int i = 0; i < n; i++) {
-            stairs[i]=scanner.nextInt();
+            stairs[i] = scanner.nextInt();
+        }
+        scanner.close();
+        if (n == 0) {
+            return 0;
         }
         //!!!!!!!!!!!!!!!!!!!!!!!!!     НАЧАЛО ЗАДАЧИ     !!!!!!!!!!!!!!!!!!!!!!!!!
         int[] sumValue = new int[n + 1];
