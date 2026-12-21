@@ -19,6 +19,11 @@ public class SitesB {
     }
 
     public static void main(String[] args) {
+        ids = new HashMap<>();
+        count = 0;
+        size = new int[16];
+        parent = new int[16];
+
         Scanner sc = new Scanner(System.in);
         while (sc.hasNextLine()) {
             String line = sc.nextLine().trim();
@@ -35,7 +40,7 @@ public class SitesB {
         for (int i = 0; i < count; i++) {
             if (find(i) == i) sizes.add(size[i]);
         }
-        Collections.sort(sizes);
+        sizes.sort(Collections.reverseOrder());
 
         StringBuilder sb = new StringBuilder();
         for (int i = 0; i < sizes.size(); i++) {

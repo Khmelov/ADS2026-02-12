@@ -1,0 +1,19 @@
+{
+  "schema":"4",
+  "group":"gr551002",
+  "student":"Ерш",
+  "plagiarism_flag":"",
+  "doc_score":"31",
+  "clarity":"4",
+  "io_rules_and_limits":"5",
+  "theory_relevance":"4",
+  "originality":"3",
+  "en_ru_consistency":"5",
+  "task_length":"5",
+  "task_markdown":"5",
+  "truncated":"",
+  "final_score_10":"5.31",
+  "tests_passed":"0",
+  "test_status":"FAIL",
+  "test_detail":"rc=1 1) case0(by.bsuir.dsa.csv2026.gr551002.Ерш.Solution_gr551002_Ерш_Test) | java.lang.ClassNotFoundException: by.bsuir.dsa.csv2026.gr551002.Ерш.Solution | 2) case1(by.bsuir.dsa.csv2026.gr551002.Ерш.Solution_gr551002_Ерш_Test)"
+}
