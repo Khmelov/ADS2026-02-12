@@ -10,7 +10,7 @@ import java.util.*;
 
 public class MyTreeSet<E> implements Set<E> {
 
-
+    //создание объекта
     private E[] data = (E[]) new Object[10];
     private int size = 0;
 
