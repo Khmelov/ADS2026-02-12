@@ -86,6 +86,7 @@ public class Solution {
         java.util.Arrays.fill(head, -1);
         to = new int[m + 1];
         next = new int[m + 1];
+        edgeCount = 0;
 
         int[] originalU = new int[m];
         int[] originalV = new int[m];
