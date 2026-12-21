@@ -1,5 +1,7 @@
 package by.it.group551002.litovchenko.lesson08;
 
+import by.it.a_khmelev.lesson07.A_EditDist;
+
 import java.io.FileInputStream;
 import java.io.FileNotFoundException;
 import java.io.InputStream;
