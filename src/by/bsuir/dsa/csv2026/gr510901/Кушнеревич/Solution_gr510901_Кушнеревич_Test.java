@@ -10,7 +10,6 @@ import java.io.InputStream;
 import java.io.PrintStream;
 import java.lang.reflect.Method;
 import java.net.URL;
-import java.net.URLClassLoader;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
@@ -74,13 +73,10 @@ public class Solution_gr510901_Кушнеревич_Test {
             System.setIn(new ByteArrayInputStream(Files.readAllBytes(input)));
             System.setOut(new PrintStream(buffer, true, StandardCharsets.UTF_8));
 
-            URL location = Solution.class.getProtectionDomain().getCodeSource().getLocation();
-            try (URLClassLoader loader = new URLClassLoader(new URL[]{location}, null)) {
-                Class<?> solutionClass = loader.loadClass(
-                        "by.bsuir.dsa.csv2026.gr510901.Кушнеревич.Solution");
-                Method main = solutionClass.getMethod("main", String[].class);
-                main.invoke(null, (Object) new String[]{});
-            }
+            Class<?> solutionClass = Class.forName(
+                    "by.bsuir.dsa.csv2026.gr510901.Кушнеревич.Solution");
+            Method main = solutionClass.getMethod("main", String[].class);
+            main.invoke(null, (Object) new String[]{});
         } finally {
             System.setIn(originalIn);
             System.setOut(originalOut);
