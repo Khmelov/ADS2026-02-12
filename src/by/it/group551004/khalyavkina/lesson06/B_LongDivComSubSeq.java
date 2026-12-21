@@ -1,5 +1,6 @@
-package lesson06;
+package by.it.group551004.khalyavkina.lesson06;
 
+import java.io.FileInputStream;
 import java.io.FileNotFoundException;
 import java.io.InputStream;
 import java.util.Scanner;
@@ -39,6 +40,11 @@ public class B_LongDivComSubSeq {
 
     int getDivSeqSize(InputStream stream) throws FileNotFoundException {
         //подготовка к чтению данных
+        // Если IDE не скопировала ресурс в каталог сборки,
+        // читаем тот же файл из исходной папки проекта.
+        if (stream == null) {
+            stream = new FileInputStream("src/by/it/group551004/khalyavkina/lesson06/dataB.txt");
+        }
         Scanner scanner = new Scanner(stream);
         //!!!!!!!!!!!!!!!!!!!!!!!!!     НАЧАЛО ЗАДАЧИ     !!!!!!!!!!!!!!!!!!!!!!!!!
         //общая длина последовательности

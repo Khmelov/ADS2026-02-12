@@ -1,0 +1,5 @@
+3
+aba
+bab
+bb
+abababa
