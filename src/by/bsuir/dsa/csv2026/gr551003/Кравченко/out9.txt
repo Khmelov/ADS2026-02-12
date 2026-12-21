@@ -1,0 +1,6 @@
+HIT Anna
+HIT Bob
+1
+MISS
+HIT Carol
+2

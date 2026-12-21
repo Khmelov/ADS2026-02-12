@@ -1,0 +1,36 @@
+page
+the quick brown fox jumps over the lazy dog
+page
+the lazy dog sleeps all day
+page
+a quick fox is a clever fox
+page
+dogs and foxes are both canines
+page
+the brown bear sleeps all winter
+query
+quick fox
+page
+the quick brown fox jumps over the lazy dog
+page
+a quick fox is a clever fox
+query
+lazy dog
+page
+the quick brown fox jumps over the lazy dog
+page
+the lazy dog sleeps all day
+query
+brown
+page
+the quick brown fox jumps over the lazy dog
+page
+the brown bear sleeps all winter
+query
+fox sleeps
+page
+the quick brown fox jumps over the lazy dog
+page
+a quick fox is a clever fox
+query
+cat

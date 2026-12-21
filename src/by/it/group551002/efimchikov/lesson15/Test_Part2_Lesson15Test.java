@@ -32,7 +32,7 @@ public class Test_Part2_Lesson15Test extends HomeWork {
     }
 
 
-    @Test(timeout = 8000) //можно изменить под свою производительность
+    @Test(timeout = 30000) //можно изменить под свою производительность
     public void testSourceScannerC() {
         run("").include("FiboA.java");
     }
