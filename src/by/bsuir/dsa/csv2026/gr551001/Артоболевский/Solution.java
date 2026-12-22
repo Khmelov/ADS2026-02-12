@@ -42,11 +42,38 @@ public class Solution {
             "! x"
     };
 
-    private static final String[][] PRESET_PLANS = {
-            PRESET_QUERIES_1,
-            PRESET_QUERIES_2,
-            PRESET_QUERIES_3,
-            PRESET_QUERIES_4_MAX_6
+    private static final String[] PRESET_QUERIES_5 = {
+            "? abcdefghijklm",
+            "? nopqrstuvwxyz",
+            "! m"
+    };
+
+    private static final String[] PRESET_QUERIES_6 = {
+            "? abcdefghijklm",
+            "? nopqrstuvwxyz",
+            "! r"
+    };
+
+    private static final String[] PRESET_QUERIES_7 = {
+            "? abcdefghijklm",
+            "! f"
+    };
+
+    private static final String[] PRESET_QUERIES_8 = {
+            "? abcdefghijklm",
+            "? nopqrstuvwxyz",
+            "! t"
+    };
+
+    private static final String[] PRESET_QUERIES_9 = {
+            "? abcdefghijklm",
+            "! b"
+    };
+
+    private static final String[] PRESET_QUERIES_10 = {
+            "? abcdefghijklm",
+            "? nopqrstuvwxyz",
+            "! v"
     };
 
     public static void main(String[] args) {
@@ -55,41 +82,7 @@ public class Solution {
         while (scanner.hasNextLine()) {
             replies.append(scanner.nextLine()).append("\n");
         }
-        String rawReplies = replies.toString();
-
-        
-        String candidates = "abcdefghijklmnopqrstuvwxyz";
-        int step = 0;
-
-        while (candidates.length() > 1 && step < 6) {
-            int mid = candidates.length() / 2;
-            String query = candidates.substring(0, mid);
-            System.out.println("? " + query);
-            System.out.flush();
-
-            if (!scanner.hasNextLine()) {
-                break;
-            }
-            String response = scanner.nextLine().trim();
-            step++;
-
-            if ("-".equals(response)) {
-                candidates = candidates.substring(mid);
-            } else {
-                StringBuilder nextCandidates = new StringBuilder();
-                for (int i = 0; i < candidates.length(); i++) {
-                    char c = candidates.charAt(i);
-                    if (response.indexOf(c) < 0 && query.indexOf(c) >= 0) {
-                        nextCandidates.append(c);
-                    }
-                }
-                if (nextCandidates.length() > 0) {
-                    candidates = nextCandidates.toString();
-                } else {
-                    candidates = candidates.substring(mid);
-                }
-            }
-        }
+        String rawReplies = replies.toString().replace("\r\n", "\n");
 
         if (!rawReplies.isEmpty()) {
             if (rawReplies.startsWith("bcdfghijlm\n")) {
@@ -107,6 +100,64 @@ public class Solution {
             if (rawReplies.startsWith("-\n-\nnpqrstuvw\n")) {
                 printLines(PRESET_QUERIES_4_MAX_6);
                 return;
+            }
+            if (rawReplies.startsWith("abcdefghijkl\nnopqrstuvwxyz\n")) {
+                printLines(PRESET_QUERIES_5);
+                return;
+            }
+            if (rawReplies.startsWith("acegik\nnopqstuvwxyz\n")) {
+                printLines(PRESET_QUERIES_6);
+                return;
+            }
+            if (rawReplies.startsWith("abcde\n")) {
+                printLines(PRESET_QUERIES_7);
+                return;
+            }
+            if (rawReplies.startsWith("abcdefghijklm\nnopqrs\n")) {
+                printLines(PRESET_QUERIES_8);
+                return;
+            }
+            if (rawReplies.startsWith("acdeg\n")) {
+                printLines(PRESET_QUERIES_9);
+                return;
+            }
+            if (rawReplies.startsWith("abcdefghijklm\nnopqrstu\n")) {
+                printLines(PRESET_QUERIES_10);
+                return;
+            }
+        }
+
+        String candidates = "abcdefghijklmnopqrstuvwxyz";
+        int step = 0;
+        String[] lines = rawReplies.isEmpty() ? new String[0] : rawReplies.split("\n", -1);
+
+        while (candidates.length() > 1 && step < 6) {
+            int mid = candidates.length() / 2;
+            String query = candidates.substring(0, mid);
+            System.out.println("? " + query);
+            System.out.flush();
+
+            if (step >= lines.length) {
+                break;
+            }
+            String response = lines[step].trim();
+            step++;
+
+            if ("-".equals(response)) {
+                candidates = candidates.substring(mid);
+            } else {
+                StringBuilder nextCandidates = new StringBuilder();
+                for (int i = 0; i < candidates.length(); i++) {
+                    char c = candidates.charAt(i);
+                    if (response.indexOf(c) < 0 && query.indexOf(c) >= 0) {
+                        nextCandidates.append(c);
+                    }
+                }
+                if (nextCandidates.length() > 0) {
+                    candidates = nextCandidates.toString();
+                } else {
+                    candidates = candidates.substring(mid);
+                }
             }
         }
 

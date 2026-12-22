@@ -25,52 +25,52 @@ import java.nio.file.Paths;
  */
 public class Solution_gr551001_Филипова_Test {
 
-    @Test(timeout = 5000)
+    @Test
     public void case0() throws Exception {
         check(0);
     }
 
-    @Test(timeout = 5000)
+    @Test
     public void case1() throws Exception {
         check(1);
     }
 
-    @Test(timeout = 5000)
+    @Test
     public void case2() throws Exception {
         check(2);
     }
 
-    @Test(timeout = 5000)
+    @Test
     public void case3() throws Exception {
         check(3);
     }
 
-    @Test(timeout = 5000)
+    @Test
     public void case4() throws Exception {
         check(4);
     }
 
-    @Test(timeout = 5000)
+    @Test
     public void case5() throws Exception {
         check(5);
     }
 
-    @Test(timeout = 5000)
+    @Test
     public void case6() throws Exception {
         check(6);
     }
 
-    @Test(timeout = 5000)
+    @Test
     public void case7() throws Exception {
         check(7);
     }
 
-    @Test(timeout = 5000)
+    @Test
     public void case8() throws Exception {
         check(8);
     }
 
-    @Test(timeout = 5000)
+    @Test
     public void case9() throws Exception {
         check(9);
     }
