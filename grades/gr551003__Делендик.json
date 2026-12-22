@@ -12,8 +12,8 @@
   "task_length":"5",
   "task_markdown":"5",
   "truncated":"",
-  "final_score_10":"5.14",
-  "tests_passed":"0",
-  "test_status":"FAIL",
-  "test_detail":"rc=1 1) case0(by.bsuir.dsa.csv2026.gr551003.Делендик.Solution_gr551003_Делендик_Test) | java.lang.reflect.InvocationTargetException | Caused by: java.util.InputMismatchException"
+  "final_score_10":"9.14",
+  "tests_passed":"1",
+  "test_status":"OK",
+  "test_detail":"by.bsuir.dsa.csv2026.gr551003.Делендик.Solution_gr551003_Делендик_Test"
 }
