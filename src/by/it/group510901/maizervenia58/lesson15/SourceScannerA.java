@@ -1,54 +1,54 @@
 package by.it.group510901.maizervenia58.lesson15;
 
-import java.io.File;
-import java.nio.charset.StandardCharsets;
+import java.io.IOException;
 import java.nio.file.*;
 import java.util.*;
 
 public class SourceScannerA {
 
-    public static void main(String[] args) throws Exception {
-        String src = System.getProperty("user.dir") + File.separator + "src" + File.separator;
-        Path root = Paths.get(src);
+    public static void main(String[] args) throws IOException {
+        Path src = Path.of(System.getProperty("user.dir"), "src");
 
-        List<String> result = new ArrayList<>();
-        List<Path> files = new ArrayList<>();
-        Files.walk(root).filter(p -> p.toString().endsWith(".java")).forEach(files::add);
+        List<String> result = Collections.synchronizedList(new ArrayList<>());
 
-        for (Path p : files) {
-            // new String(..., UTF_8) не бросает MalformedInputException - плохие байты просто заменяются
-            String text = new String(Files.readAllBytes(p), StandardCharsets.UTF_8);
-            if (text.contains("@Test") || text.contains("org.junit.Test")) continue;
+        try (var files = Files.walk(src)) {
+            files.filter(p -> p.toString().endsWith(".java"))
+                    .toList().parallelStream().forEach(p -> {
+                        try {
+                            String text = Files.readString(p);
 
-            // 1. удаляем package и import (один проход по строкам - O(n))
-            StringBuilder sb = new StringBuilder();
-            for (String line : text.split("\n")) {
-                String t = line.trim();
-                if (t.startsWith("package") || t.startsWith("import")) continue;
-                sb.append(line).append("\n");
-            }
+                            if (text.contains("@Test") || text.contains("org.junit.Test"))
+                                return;
 
-            // 2. удаляем символы с кодом < 33 в начале и в конце
-            int l = 0, r = sb.length();
-            while (l < r && sb.charAt(l) < 33) l++;
-            while (r > l && sb.charAt(r - 1) < 33) r--;
-            String res = sb.substring(l, r);
+                            StringBuilder sb = new StringBuilder();
 
-            int size = res.getBytes().length;
-            result.add(size + " " + root.relativize(p));
+                            for (String line : text.split("\n")) {
+                                String s = line.trim();
+
+                                if (s.startsWith("package ") || s.startsWith("import "))
+                                    continue;
+
+                                sb.append(line).append('\n');
+                            }
+
+                            int size = sb.toString().trim().getBytes().length;
+
+                            result.add(size + " " + src.relativize(p));
+
+                        } catch (IOException ignored) {
+                        }
+                    });
         }
 
-        // сортировка: по размеру, при равенстве - по пути
-        result.sort((a, b) -> {
-            int sa = Integer.parseInt(a.split(" ")[0]);
-            int sb2 = Integer.parseInt(b.split(" ")[0]);
-            if (sa != sb2) return sa - sb2;
-            return a.substring(a.indexOf(' ') + 1).compareTo(b.substring(b.indexOf(' ') + 1));
-        });
+        result.sort(Comparator.comparingInt((String s) ->
+                        Integer.parseInt(s.substring(0, s.indexOf(' '))))
+                .thenComparing(s -> s));
 
-        // выводим всё одной строкой - так намного быстрее, чем println в цикле
         StringBuilder out = new StringBuilder();
-        for (String s : result) out.append(s).append("\n");
+
+        for (String s : result)
+            out.append(s).append('\n');
+
         System.out.print(out);
     }
 }
