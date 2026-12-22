@@ -1,4 +1,4 @@
-package lesson10;
+package by.it.group551001.muhin.lesson10;
 
 
 import by.it.HomeWork;

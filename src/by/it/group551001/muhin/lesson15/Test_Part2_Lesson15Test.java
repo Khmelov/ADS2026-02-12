@@ -1,4 +1,4 @@
-package lesson15;
+package by.it.group551001.muhin.lesson15;
 
 import by.it.HomeWork;
 import org.junit.Test;

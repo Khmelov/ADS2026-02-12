@@ -1,4 +1,4 @@
-package lesson13;
+package by.it.group551001.muhin.lesson13;
 
 import java.io.BufferedReader;
 import java.io.InputStreamReader;
