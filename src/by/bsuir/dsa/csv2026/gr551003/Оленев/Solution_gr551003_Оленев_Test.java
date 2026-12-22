@@ -15,14 +15,7 @@ import java.nio.file.Files;
 import java.nio.file.Path;
 import java.nio.file.Paths;
 
-/**
- * Универсальный тест для задач с файлами {@code inN.txt}/{@code outN.txt} (N = 0..9).
- *
- * <p>Для каждого существующего {@code inN.txt} содержимое подставляется в {@code System.in},
- * вызывается {@code Solution#main(String[])}, а напечатанное сравнивается с {@code outN.txt}.
- * Файлы ищутся рядом с тестом (в каталоге пакета), поэтому тест работает и в IDE, и из корня
- * проекта: путь к пакету вычисляется из самого класса.
- */
+
 public class Solution_gr551003_Оленев_Test {
 
     @Test(timeout = 5000)
