@@ -1,4 +1,4 @@
-// package by.it.a_khmelev.lesson01;
+// package by.it.a_khmelev.by.it.group510902.by.it.group510902.by.it.group510902.semenov.by.it.group510902.by.it.group510902.semenov.lesson01;
 package by.it.group551004.zubko.lesson01;
 
 import java.math.BigInteger;
