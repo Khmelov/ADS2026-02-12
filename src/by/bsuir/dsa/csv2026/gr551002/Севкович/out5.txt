@@ -1,0 +1,3 @@
+flow = 6
+cost = 0
+status = OK

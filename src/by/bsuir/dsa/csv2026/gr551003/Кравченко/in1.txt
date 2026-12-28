@@ -1,0 +1,3 @@
+2
+GET 0 absent
+CLEAN 0

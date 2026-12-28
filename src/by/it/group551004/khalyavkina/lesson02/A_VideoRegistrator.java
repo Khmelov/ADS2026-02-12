@@ -1,6 +1,7 @@
 package by.it.group551004.khalyavkina.lesson02;
 
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.List;
 /*
 Даны события events
@@ -21,31 +22,23 @@ public class A_VideoRegistrator {
 
     //модификаторы доступа опущены для возможности тестирования
     List<Double> calcStartTimes(double[] events, double workDuration) {
-        //events - события которые нужно зарегистрировать
-        //timeWorkDuration время работы видеокамеры после старта
-        List<Double> result;
-        result = new ArrayList<>();
+        List<Double> result = new ArrayList<>();
+        double[] sortedEvents = events.clone();
+        Arrays.sort(sortedEvents);
+
         int i = 0;
-        double prev_time = -1;
-        java.util.Arrays.sort(events);
-        for (i = 0; i < events.length; i++){
-            if (events[i] > prev_time + workDuration) {
-                prev_time = events[i];
-                result.add(events[i]);
+        while (i < sortedEvents.length) {
+            double start = sortedEvents[i];
+            result.add(start);
+            double end = start + workDuration;
+
+            // Пропускаем все события, которые попадут в текущую запись.
+            i++;
+            while (i < sortedEvents.length && sortedEvents[i] <= end) {
+                i++;
             }
         }
-        //i - это индекс события events[i]
-        //Комментарии от проверочного решения сохранены для подсказки, но вы можете их удалить.
-        //Подготовка к жадному поглощению массива событий
-        //hint: сортировка Arrays.sort обеспечит скорость алгоритма
-        //C*(n log n) + C1*n = O(n log n)
 
-        //пока есть незарегистрированные события
-        //получим одно событие по левому краю
-        //и запомним время старта видеокамеры
-        //вычислим момент окончания работы видеокамеры
-        //и теперь пропустим все покрываемые события
-        //за время до конца работы, увеличивая индекс
-        return result;                        //вернем итог
+        return result;
     }
 }

@@ -1,0 +1,19 @@
+{
+  "schema":"4",
+  "group":"gr551003",
+  "student":"Суходольская",
+  "plagiarism_flag":"",
+  "doc_score":"28",
+  "clarity":"4",
+  "io_rules_and_limits":"5",
+  "theory_relevance":"5",
+  "originality":"3",
+  "en_ru_consistency":"5",
+  "task_length":"1",
+  "task_markdown":"5",
+  "truncated":"",
+  "final_score_10":"8.8",
+  "tests_passed":"1",
+  "test_status":"OK",
+  "test_detail":"by.bsuir.dsa.csv2026.gr551003.Суходольская.Solution_gr551003_Суходольская_Test"
+}

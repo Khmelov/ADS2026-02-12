@@ -2,6 +2,8 @@ package by.it.group510901.maizervenia58.lesson03;
 
 import java.io.FileNotFoundException;
 import java.io.InputStream;
+import java.util.HashMap;
+import java.util.Map;
 import java.util.Scanner;
 
 // Lesson 3. B_Huffman.
@@ -57,11 +59,36 @@ public class B_Huffman {
         Integer length = scanner.nextInt();
         //!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!! НАЧАЛО ЗАДАЧИ !!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!1
         //тут запишите ваше решение
+        scanner.nextLine();
 
+        // Создаем карту для быстрого поиска символа по его коду
+        Map<String, Character> codeToChar = new HashMap<>();
 
-        //!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!! КОНЕЦ ЗАДАЧИ !!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!1
+        // Читаем kk строк с кодами букв
+        for (int i = 0; i < count; i++) {
+            String line = scanner.nextLine();
+            // Формат "letter: code"
+            String[] parts = line.split(": ");
+            char letter = parts[0].charAt(0);
+            String code = parts[1];
+            codeToChar.put(code, letter);
+        }
+
+        // Читаем закодированную строку
+        String encoded = scanner.nextLine();
+
+        // Декодируем, проходя по строке и собирая коды
+        String currentCode = "";
+        for (int i = 0; i < encoded.length(); i++) {
+            currentCode += encoded.charAt(i);
+            if (codeToChar.containsKey(currentCode)) {
+                result.append(codeToChar.get(currentCode));
+                currentCode = "";
+            }
+        }
+
+        //!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!! КОНЕЦ ЗАДАЧИ !!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!
         return result.toString(); //01001100100111
     }
-
 
 }

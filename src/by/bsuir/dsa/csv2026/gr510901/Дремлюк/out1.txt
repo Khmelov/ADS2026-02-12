@@ -1,0 +1,9 @@
+OK
+OK
+UNKNOWN
+OK
+6
+CONFLICT
+-6
+OK
+-8

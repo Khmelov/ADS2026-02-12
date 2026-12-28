@@ -1,0 +1,7 @@
+? abcdefghijklm
+? nopqrstuvwxyz
+? uvwxyz
+? uvwy
+? uwy
+? uz
+! x

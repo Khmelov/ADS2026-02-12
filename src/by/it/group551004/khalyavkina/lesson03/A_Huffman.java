@@ -1,5 +1,6 @@
 package by.it.group551004.khalyavkina.lesson03;
 
+import java.io.FileInputStream;
 import java.io.FileNotFoundException;
 import java.io.InputStream;
 import java.util.*;
@@ -46,9 +47,7 @@ public class A_Huffman {
     public static void main(String[] args) throws FileNotFoundException {
         InputStream inputStream = A_Huffman.class.getResourceAsStream("dataA.txt");
         A_Huffman instance = new A_Huffman();
-        long startTime = System.currentTimeMillis();
         String result = instance.encode(inputStream);
-        long finishTime = System.currentTimeMillis();
         System.out.printf("%d %d\n", codes.size(), result.length());
         for (Map.Entry<Character, String> entry : codes.entrySet()) {
             System.out.printf("%s: %s\n", entry.getKey(), entry.getValue());
@@ -58,57 +57,45 @@ public class A_Huffman {
 
     //!!!!!!!!!!!!!!!!!!!!!!!!!     НАЧАЛО ЗАДАЧИ     !!!!!!!!!!!!!!!!!!!!!!!!!
     String encode(InputStream inputStream) throws FileNotFoundException {
-        //прочитаем строку для кодирования из тестового файла
-        Scanner scanner = new Scanner(inputStream);
-        String s = scanner.next();
-
-        //все комментарии от тестового решения были оставлены т.к. это задание A.
-        //если они вам мешают их можно удалить
-
-        Map<Character, Integer> count = new HashMap<>();
-        //1. переберем все символы по очереди и рассчитаем их частоту в Map count
-        //для каждого символа добавим 1 если его в карте еще нет или инкремент если есть.
-        for (int i = 0; i < s.length(); i++) {
-            if (count.containsKey(s.charAt(i))) {
-                count.put(s.charAt(i), count.get(s.charAt(i)) + 1);
-            } else {
-                count.put(s.charAt(i), 1);
-            }
+        // Если IDE не скопировала ресурс, читаем исходный файл.
+        if (inputStream == null) {
+            inputStream = new FileInputStream(
+                    "src/by/it/group551004/khalyavkina/lesson03/dataA.txt");
         }
 
-        //2. перенесем все символы в приоритетную очередь в виде листьев
+        String s;
+        try (Scanner scanner = new Scanner(inputStream)) {
+            s = scanner.next();
+        }
+        codes.clear();
+
+        // Подсчитываем частоты символов.
+        Map<Character, Integer> count = new TreeMap<>();
+        for (char ch : s.toCharArray()) {
+            count.put(ch, count.getOrDefault(ch, 0) + 1);
+        }
+
+        // Листья дерева в приоритетной очереди.
         PriorityQueue<Node> priorityQueue = new PriorityQueue<>();
-        for (char key : count.keySet()) {
-            priorityQueue.offer(new LeafNode(count.get(key), key));
+        for (Map.Entry<Character, Integer> entry : count.entrySet()) {
+            priorityQueue.add(new LeafNode(entry.getValue(), entry.getKey()));
         }
 
-        //3. вынимая по два узла из очереди (для сборки родителя)
-        //и возвращая этого родителя обратно в очередь
-        //построим дерево кодирования Хаффмана.
-        //У родителя частоты детей складываются.
+        // Соединяем два узла с наименьшими частотами.
         while (priorityQueue.size() > 1) {
-            Node l = priorityQueue.poll();
-            Node r = priorityQueue.poll();
-            assert r != null;
-            priorityQueue.offer(new InternalNode(l, r));
+            Node left = priorityQueue.remove();
+            Node right = priorityQueue.remove();
+            priorityQueue.add(new InternalNode(left, right));
         }
 
-        //4. последний из родителей будет корнем этого дерева
-        //это будет последний и единственный элемент оставшийся в очереди priorityQueue.
-        StringBuilder sb = new StringBuilder();
-        Node root = priorityQueue.poll();
-        assert root != null;
+        Node root = priorityQueue.remove();
         root.fillCodes("");
 
-        //5. Создание таблицы с кодами
-        sb = new StringBuilder();
+        StringBuilder result = new StringBuilder();
         for (char ch : s.toCharArray()) {
-            sb.append(codes.get(ch));
+            result.append(codes.get(ch));
         }
-
-        return sb.toString();
-        //01001100100111
-        //01001100100111
+        return result.toString();
     }
 
     //Изучите классы Node InternalNode LeafNode
@@ -117,10 +104,12 @@ public class A_Huffman {
         //(сделан abstract, чтобы нельзя было использовать его напрямую)
         //а только через его версии InternalNode и LeafNode
         private final int frequence; //частота символов
+        private final char minSymbol; // для однозначного выбора при равных частотах
 
         //конструктор по умолчанию
-        private Node(int frequence) {
+        private Node(int frequence, char minSymbol) {
             this.frequence = frequence;
+            this.minSymbol = minSymbol;
         }
 
         //генерация кодов (вызывается на корневом узле
@@ -131,7 +120,8 @@ public class A_Huffman {
         //или для сортировок
         @Override
         public int compareTo(Node o) {
-            return Integer.compare(frequence, o.frequence);
+            int result = Integer.compare(frequence, o.frequence);
+            return result != 0 ? result : Character.compare(minSymbol, o.minSymbol);
         }
     }
 
@@ -145,7 +135,8 @@ public class A_Huffman {
         //для этого дерева не существует внутренних узлов без обоих детей
         //поэтому вот такого конструктора будет достаточно
         InternalNode(Node left, Node right) {
-            super(left.frequence + right.frequence);
+            super(left.frequence + right.frequence,
+                    (char) Math.min(left.minSymbol, right.minSymbol));
             this.left = left;
             this.right = right;
         }
@@ -166,7 +157,7 @@ public class A_Huffman {
         char symbol; //символы хранятся только в листах
 
         LeafNode(int frequence, char symbol) {
-            super(frequence);
+            super(frequence, symbol);
             this.symbol = symbol;
         }
 
@@ -174,7 +165,7 @@ public class A_Huffman {
         void fillCodes(String code) {
             //добрались до листа, значит рекурсия закончена, код уже готов
             //и можно запомнить его в индексе для поиска кода по символу.
-            codes.put(this.symbol, code);
+            codes.put(this.symbol, code.isEmpty() ? "0" : code);
         }
     }
 

@@ -1,7 +1,10 @@
 package by.it.group551004.khalyavkina.lesson03;
 
+import java.io.FileInputStream;
 import java.io.FileNotFoundException;
 import java.io.InputStream;
+import java.util.HashMap;
+import java.util.Map;
 import java.util.Scanner;
 
 // Lesson 3. B_Huffman.
@@ -50,35 +53,45 @@ public class B_Huffman {
     }
 
     String decode(InputStream inputStream) throws FileNotFoundException {
-        StringBuilder result = new StringBuilder();
-        //прочитаем строку для кодирования из тестового файла
-        Scanner scanner = new Scanner(inputStream);
-        Integer count = scanner.nextInt();
-        Integer length = scanner.nextInt();
-        //!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!! НАЧАЛО ЗАДАЧИ !!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!1
-        //тут запишите ваше решение
-        char[] ch = new char[count];
-        for (int i = 0; i < count; i++) {
-            String line = scanner.next() + scanner.next();
-            ch[i] = line.charAt(0);
+        // Резервное чтение, если ресурс отсутствует в каталоге сборки.
+        if (inputStream == null) {
+            inputStream = new FileInputStream(
+                    "src/by/it/group551004/khalyavkina/lesson03/dataB.txt");
         }
-        String helpString = scanner.next();
-        int index = 0;
-        for (int i = 0; i < length; i++) {
-            if (helpString.charAt(i) == '0') {
-                result.append(ch[index]);
-                index = 0;
-            } else {
-                ++index;
+
+        try (Scanner scanner = new Scanner(inputStream)) {
+            int count = scanner.nextInt();
+            int length = scanner.nextInt();
+
+            // Ключ — двоичный код, значение — соответствующая буква.
+            Map<String, Character> codes = new HashMap<>();
+            for (int i = 0; i < count; i++) {
+                char symbol = scanner.next().charAt(0);
+                String code = scanner.next();
+                codes.put(code, symbol);
             }
-        }
-        if (index >= 0) {
-            result.append(ch[index]);
-        }
 
+            String encoded = scanner.next();
+            if (encoded.length() != length) {
+                throw new IllegalArgumentException("Некорректная длина кода");
+            }
 
-        //!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!! КОНЕЦ ЗАДАЧИ !!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!1
-        return result.toString(); //01001100100111
+            StringBuilder result = new StringBuilder();
+            StringBuilder current = new StringBuilder();
+            for (int i = 0; i < length; i++) {
+                current.append(encoded.charAt(i));
+                Character symbol = codes.get(current.toString());
+                if (symbol != null) {
+                    result.append(symbol);
+                    current.setLength(0);
+                }
+            }
+
+            if (current.length() != 0) {
+                throw new IllegalArgumentException("Неполный код символа");
+            }
+            return result.toString();
+        }
     }
 
 

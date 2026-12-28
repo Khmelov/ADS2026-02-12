@@ -1,0 +1,6 @@
+HIT dataA
+1
+HIT dataA
+MISS
+0
+HIT newData

@@ -1,0 +1,19 @@
+{
+  "schema":"4",
+  "group":"gr551002",
+  "student":"Гаранин",
+  "plagiarism_flag":"",
+  "doc_score":"27",
+  "clarity":"4",
+  "io_rules_and_limits":"4",
+  "theory_relevance":"4",
+  "originality":"3",
+  "en_ru_consistency":"5",
+  "task_length":"2",
+  "task_markdown":"5",
+  "truncated":"",
+  "final_score_10":"8.63",
+  "tests_passed":"1",
+  "test_status":"OK",
+  "test_detail":"by.bsuir.dsa.csv2026.gr551002.Гаранин.Solution_gr551002_Гаранин_Test"
+}

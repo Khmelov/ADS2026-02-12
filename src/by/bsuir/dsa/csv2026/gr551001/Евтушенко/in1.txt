@@ -1,0 +1,22 @@
+page
+red apple grows on tree
+page
+green apple grows on vine
+page
+red car drives fast
+page
+fast car needs green fuel
+page
+apple pie needs red apple
+query
+red apple
+page
+green apple
+query
+car fast
+page
+red
+query
+apple pie red
+query
+tree vine

@@ -1,6 +1,8 @@
-package lesson08;
+package by.it.group551004.khalyavkina.lesson08;
 
+import java.io.FileInputStream;
 import java.io.FileNotFoundException;
+import java.io.UncheckedIOException;
 import java.io.InputStream;
 import java.util.Scanner;
 
@@ -29,22 +31,39 @@ public class B_Knapsack {
 
     int getMaxWeight(InputStream stream ) {
         //!!!!!!!!!!!!!!!!!!!!!!!!!     НАЧАЛО ЗАДАЧИ     !!!!!!!!!!!!!!!!!!!!!!!!!
-        Scanner scanner = new Scanner(stream);
-        int w=scanner.nextInt();
-        int n=scanner.nextInt();
-        int gold[]=new int[n];
-        for (int i = 0; i < n; i++) {
-            gold[i]=scanner.nextInt();
-        }
-
-        int[] tmpMas = new int[w + 1];
-        for (int i = 0; i < n; i++) {
-            for (int j = w; j >= gold[i]; j--) {
-                tmpMas[j] = Math.max(tmpMas[j - gold[i]] + gold[i], tmpMas[j]);
+        // Резервное чтение, если IDE не скопировала ресурс в каталог сборки.
+        if (stream == null) {
+            try {
+                stream = new FileInputStream(
+                        "src/by/it/group551004/khalyavkina/lesson08/dataB.txt");
+            } catch (FileNotFoundException e) {
+                throw new UncheckedIOException(e);
             }
         }
-        //!!!!!!!!!!!!!!!!!!!!!!!!!     КОНЕЦ ЗАДАЧИ     !!!!!!!!!!!!!!!!!!!!!!!!!
-        return tmpMas[w];
+        Scanner scanner = new Scanner(stream);
+        int w = scanner.nextInt();
+        int n = scanner.nextInt();
+        int[] gold = new int[n];
+        for (int i = 0; i < n; i++) {
+            gold[i] = scanner.nextInt();
+        }
+        scanner.close();
+
+        // dp[j] — максимальный вес при вместимости j.
+        int[] dp = new int[w + 1];
+        for (int weight : gold) {
+            if (weight == 0 || weight > w) {
+                continue;
+            }
+
+            // Движемся справа налево: каждый слиток используется
+            // не более одного раза.
+            for (int j = w; j >= weight; j--) {
+                dp[j] = Math.max(dp[j], dp[j - weight] + weight);
+            }
+        }
+
+        return dp[w];
     }
 
 

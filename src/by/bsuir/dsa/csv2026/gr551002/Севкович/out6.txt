@@ -1,0 +1,3 @@
+flow = 2
+cost = 4
+status = INFEASIBLE

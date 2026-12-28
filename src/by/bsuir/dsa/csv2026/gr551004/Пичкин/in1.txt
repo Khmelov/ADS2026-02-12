@@ -1,0 +1,6 @@
+5
+cat
+dog
+bird
+fish
+horse

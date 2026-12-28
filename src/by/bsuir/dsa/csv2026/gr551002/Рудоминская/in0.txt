@@ -1,0 +1,11 @@
+5 5
+api-gateway 150
+auth-service 200
+billing-service 300
+postgres-db 500
+redis-cache 100
+postgres-db -> auth-service
+postgres-db -> billing-service
+redis-cache -> auth-service
+auth-service -> api-gateway
+billing-service -> api-gateway

@@ -1,0 +1,7 @@
+3 3
+service-a 100
+service-b 200
+service-c 150
+service-a -> service-b
+service-b -> service-c
+service-c -> service-a

@@ -1,0 +1,22 @@
+page
+sun rises in east
+page
+moon rises in night
+page
+east wind brings rain
+page
+rain falls on green hill
+page
+night sky full of stars
+query
+rises
+page
+rain
+query
+east rain
+query
+night stars sky
+query
+sun moon
+query
+hill

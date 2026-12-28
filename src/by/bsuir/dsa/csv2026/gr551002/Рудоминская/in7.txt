@@ -1,0 +1,11 @@
+5 5
+init 50
+logger 100
+node-x 200
+node-y 200
+node-z 200
+init -> logger
+node-x -> node-y
+node-y -> node-z
+node-z -> node-x
+logger -> node-x

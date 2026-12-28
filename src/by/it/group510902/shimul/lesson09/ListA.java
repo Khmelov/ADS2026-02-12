@@ -33,7 +33,7 @@ public class ListA<E> implements List<E> {
 
     @Override
     public boolean add(E e) {
-        // Если массив заполнен, увеличиваем его вместимость в 1.5 - 2 раза
+
         if (size == elements.length) {
             @SuppressWarnings("unchecked")
             E[] newElements = (E[]) new Object[elements.length * 3 / 2 + 1];

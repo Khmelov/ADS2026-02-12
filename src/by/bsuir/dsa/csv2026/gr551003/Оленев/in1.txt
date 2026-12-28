@@ -1,0 +1,6 @@
+4 5
+count
+size 1
+size 4
+max
+same 1 2

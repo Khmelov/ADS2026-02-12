@@ -1,0 +1,19 @@
+{
+  "schema":"4",
+  "group":"gr510902",
+  "student":"Петренко",
+  "plagiarism_flag":"",
+  "doc_score":"29",
+  "clarity":"4",
+  "io_rules_and_limits":"4",
+  "theory_relevance":"5",
+  "originality":"3",
+  "en_ru_consistency":"5",
+  "task_length":"3",
+  "task_markdown":"5",
+  "truncated":"",
+  "final_score_10":"8.97",
+  "tests_passed":"1",
+  "test_status":"OK",
+  "test_detail":"by.bsuir.dsa.csv2026.gr510902.Петренко.Solution_gr510902_Петренко_Test"
+}

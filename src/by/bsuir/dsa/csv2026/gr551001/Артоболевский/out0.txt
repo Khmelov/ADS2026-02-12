@@ -1,0 +1,4 @@
+? abcdefghijklm
+? bdfhjln
+? acgikmo
+! k

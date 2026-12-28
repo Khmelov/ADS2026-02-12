@@ -1,0 +1,19 @@
+{
+  "schema":"4",
+  "group":"gr551002",
+  "student":"Кузьменя",
+  "plagiarism_flag":"",
+  "doc_score":"30",
+  "clarity":"4",
+  "io_rules_and_limits":"5",
+  "theory_relevance":"5",
+  "originality":"3",
+  "en_ru_consistency":"5",
+  "task_length":"3",
+  "task_markdown":"5",
+  "truncated":"",
+  "final_score_10":"9.14",
+  "tests_passed":"1",
+  "test_status":"OK",
+  "test_detail":"by.bsuir.dsa.csv2026.gr551002.Кузьменя.Solution_gr551002_Кузьменя_Test"
+}

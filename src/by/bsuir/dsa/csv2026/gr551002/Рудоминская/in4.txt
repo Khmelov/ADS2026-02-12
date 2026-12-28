@@ -1,0 +1,5 @@
+4 0
+worker-2 300
+worker-10 500
+auth 100
+cache 450

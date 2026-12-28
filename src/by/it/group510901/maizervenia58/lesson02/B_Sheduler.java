@@ -1,6 +1,8 @@
 package by.it.group510901.maizervenia58.lesson02;
 
 import java.util.ArrayList;
+import java.util.Arrays;
+import java.util.Comparator;
 import java.util.List;
 /*
 Даны интервальные события events
@@ -25,6 +27,7 @@ public class B_Sheduler {
     }
 
     List<Event> calcStartTimes(Event[] events, int from, int to) {
+
         //Events - события которые нужно распределить в аудитории
         //в период [from, int] (включительно).
         //оптимизация проводится по наибольшему числу непересекающихся событий.
@@ -33,7 +36,16 @@ public class B_Sheduler {
         result = new ArrayList<>();
         //ваше решение.
 
+        Arrays.sort(events, Comparator.comparing(Event::getStop));
 
+        result.add(events[0]);
+        int x = 0;
+        for (int i = 1; i < events.length; i++) {
+            if ( events[i].start >= from && events[i].stop <= to && events[i].start >= result.get(x).stop) {
+                result.add(events[i]);
+                x++;
+            }
+        }
         return result;          //вернем итог
     }
 
@@ -46,6 +58,8 @@ public class B_Sheduler {
             this.start = start;
             this.stop = stop;
         }
+
+        int getStop() { return this.stop; }
 
         @Override
         public String toString() {

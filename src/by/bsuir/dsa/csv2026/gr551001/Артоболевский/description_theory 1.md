@@ -1,0 +1,5 @@
+**Binary search** finds a boundary or target value over a search space of size $N$ in $O(\log_2 N)$ steps. For an alphabet of $26$ letters, $\lceil \log_2 26 \rceil = 5$ bisections suffice in the standard case.
+
+* **Loop invariant & bounds:** maintain a clear invariant on $[l, r]$ and compute the midpoint as `mid = l + (r - l) / 2` to avoid overflow (especially in Java with `int` and `long`).
+* **Interactive problems:** communicate with the judge via standard I/O (`stdin` / `stdout`). Always call `System.out.flush()` after printing a query and read the response before issuing the next one.
+* **Candidate elimination:** when a judge response does not give a direct ordering signal, rely on strict invariants (such as characters guaranteed not to be the answer) to shrink the candidate set iteratively.

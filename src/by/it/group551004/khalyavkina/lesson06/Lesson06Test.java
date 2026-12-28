@@ -1,4 +1,4 @@
-package lesson06;
+package by.it.group551004.khalyavkina.lesson06;
 
 import org.junit.Test;
 

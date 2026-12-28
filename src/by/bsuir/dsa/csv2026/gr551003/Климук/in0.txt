@@ -1,0 +1,8 @@
+7
+ADD pay_2 30
+ADD pay_1 20
+ADD mail_1 20
+POLL 19
+POLL 20
+POLL 20
+POLL 30

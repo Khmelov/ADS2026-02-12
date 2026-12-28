@@ -1,0 +1,34 @@
+page
+stone bridge crosses wide stream
+page
+wooden bridge crosses narrow creek
+page
+wide stream runs past old mill
+page
+narrow creek winds through stone field
+page
+old mill stands beside stone bridge
+page
+wooden boat floats on wide stream
+page
+stone wall borders narrow creek
+page
+stream water turns old mill wheel
+query
+stone
+page
+bridge
+query
+stone bridge
+query
+stream mill
+query
+narrow creek
+query
+wooden boat stream
+query
+old stone mill
+query
+bridge wall
+query
+boat wheel

@@ -1,8 +1,9 @@
-package lesson08;
+package by.it.group551004.khalyavkina.lesson08;
 
+import java.io.FileInputStream;
 import java.io.FileNotFoundException;
+import java.io.UncheckedIOException;
 import java.io.InputStream;
-import java.util.Arrays;
 import java.util.Scanner;
 
 /*
@@ -38,27 +39,40 @@ public class A_Knapsack {
 
     int getMaxWeight(InputStream stream ) {
         //!!!!!!!!!!!!!!!!!!!!!!!!!     НАЧАЛО ЗАДАЧИ     !!!!!!!!!!!!!!!!!!!!!!!!!
+        // Резервное чтение, если IDE не скопировала ресурс в каталог сборки.
+        if (stream == null) {
+            try {
+                stream = new FileInputStream(
+                        "src/by/it/group551004/khalyavkina/lesson08/dataA.txt");
+            } catch (FileNotFoundException e) {
+                throw new UncheckedIOException(e);
+            }
+        }
         Scanner scanner = new Scanner(stream);
-        int w=scanner.nextInt();
-        int n=scanner.nextInt();
-        int gold[]=new int[n];
+        int w = scanner.nextInt();
+        int n = scanner.nextInt();
+        int[] gold = new int[n];
         for (int i = 0; i < n; i++) {
-            gold[i]=scanner.nextInt();
+            gold[i] = scanner.nextInt();
+        }
+        scanner.close();
+
+        // dp[j] — максимальный вес при вместимости j.
+        int[] dp = new int[w + 1];
+        for (int weight : gold) {
+            // Нулевой вес не меняет результат.
+            if (weight == 0 || weight > w) {
+                continue;
+            }
+
+            // Движемся слева направо: один слиток можно использовать
+            // несколько раз, поскольку dp[j - weight] уже обновлен.
+            for (int j = weight; j <= w; j++) {
+                dp[j] = Math.max(dp[j], dp[j - weight] + weight);
+            }
         }
 
-        int result = 0;
-        int pos = n - 1;
-        Arrays.sort(gold);
-
-        while (pos > -1 && w != 0) {
-            if (gold[pos] <= w) {
-                w -= gold[pos];
-                result += gold[pos];
-            } else
-                pos--;
-        }
-        //!!!!!!!!!!!!!!!!!!!!!!!!!     КОНЕЦ ЗАДАЧИ     !!!!!!!!!!!!!!!!!!!!!!!!!
-        return result;
+        return dp[w];
     }
 
 

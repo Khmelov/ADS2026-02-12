@@ -1,0 +1,6 @@
+5
+abc
+bca
+xyz
+cab
+zyx

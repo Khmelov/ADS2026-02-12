@@ -1,6 +1,8 @@
 package by.it.group551004.khalyavkina.lesson02;
 
 import java.util.ArrayList;
+import java.util.Arrays;
+import java.util.Comparator;
 import java.util.List;
 /*
 Даны интервальные события events
@@ -25,44 +27,23 @@ public class B_Sheduler {
     }
 
     List<Event> calcStartTimes(Event[] events, int from, int to) {
-        //Events - события которые нужно распределить в аудитории
-        //в период [from, int] (включительно).
-        //оптимизация проводится по наибольшему числу непересекающихся событий.
-        //Начало и конец событий могут совпадать.
-        List<Event> result;
-        result = new ArrayList<>();
-        //ваше решение.
-        for (int i = 0; i < events.length - 1; i++)
-            for (int j = i + 1; j < events.length; j++)
-                if (events[j - 1].start > events[j].start) {
-                    Event temp = events[j];
-                    events[j] = events[j - 1];
-                    events[j - 1] = temp;
-                }
-        for (int i = 0; i < events.length - 1; i++)
-            for (int j = i + 1; j < events.length; j++)
-                if ((events[j - 1].stop > events[j].stop) && (events[j - 1].start == events[j].start)) {
-                    int temp = events[j].stop;
-                    events[j].stop = events[j - 1].stop;
-                    events[j - 1].stop = temp;
-                }
+        List<Event> result = new ArrayList<>();
+        Event[] sortedEvents = events.clone();
 
-        for (int i = 0; i < events.length - 1; i++) {
-            if (events[i].stop > events[i + 1].start) {
-                events[i + 1].start = events[i].start;
-                events[i + 1].stop = events[i].stop;
+        // Жадный шаг: выбираем событие с самым ранним окончанием.
+        Arrays.sort(sortedEvents, Comparator.comparingInt(event -> event.stop));
+
+        int lastStop = from;
+        for (Event event : sortedEvents) {
+            // Событие должно целиком входить в [from, to]
+            // и не пересекаться с ранее выбранным событием.
+            if (event.start >= lastStop && event.stop <= to) {
+                result.add(event);
+                lastStop = event.stop;
             }
         }
 
-        for (int i = 0; i < events.length - 1; i++)
-            if (events[i].start == events[i + 1].start && events[i].stop == events[i + 1].stop) {
-                events[i].start = -1;
-                events[i].stop = -1;
-            }
-        for (int i = 0; i < events.length; i++)
-            if (events[i].start > -1 && events[i].stop > -1) result.add(events[i]);
-
-        return result;          //вернем итог
+        return result;
     }
 
     //событие у аудитории(два поля: начало и конец)

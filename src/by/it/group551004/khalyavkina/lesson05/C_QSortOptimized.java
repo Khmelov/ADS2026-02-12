@@ -63,8 +63,18 @@ public class C_QSortOptimized {
         }
         //тут реализуйте логику задачи с применением быстрой сортировки
         //в классе отрезка Segment реализуйте нужный для этой задачи компаратор
+        for (int i = 0; i < m; i++) {
+            int point = points[i];
+            int count = 0;
 
-
+            for (int j = 0; j < n; j++) {
+                if (point >= segments[j].start && point <= segments[j].stop) {
+                    count++;
+                    break;
+                }
+            }
+            result[i] = count;
+        }
         //!!!!!!!!!!!!!!!!!!!!!!!!!     КОНЕЦ ЗАДАЧИ     !!!!!!!!!!!!!!!!!!!!!!!!!
         return result;
     }

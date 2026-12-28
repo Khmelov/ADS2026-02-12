@@ -1,0 +1,11 @@
+10
+PUT 1 user1 Alice 5
+PUT 2 user2 Bob 4
+PUT 3 user3 Carol 10
+PUT 4 user1 Anna 10
+GET 5 user1
+GET 5 user2
+CLEAN 6
+GET 6 user2
+GET 6 user3
+CLEAN 14

@@ -1,0 +1,9 @@
+9 7
+BBBABXAAB
+6 A
+7 B
+8 A
+9 B
+3 A
+2 B
+8 X

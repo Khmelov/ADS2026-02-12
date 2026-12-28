@@ -1,0 +1,6 @@
+3
+/users/{id}
+/users/{name}
+/users/{user_id}
+1
+/users/42

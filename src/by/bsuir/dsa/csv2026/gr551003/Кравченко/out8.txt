@@ -1,0 +1,5 @@
+HIT x
+MISS
+0
+HIT x
+1

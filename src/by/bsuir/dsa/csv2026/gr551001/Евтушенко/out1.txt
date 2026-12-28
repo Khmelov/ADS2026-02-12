@@ -1,0 +1,9 @@
+red apple grows on tree
+apple pie needs red apple
+
+red car drives fast
+fast car needs green fuel
+
+apple pie needs red apple
+
+

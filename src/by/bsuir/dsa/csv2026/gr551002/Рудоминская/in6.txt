@@ -1,0 +1,8 @@
+4 3
+step-4 1000000000
+step-3 1000000000
+step-2 1000000000
+step-1 1000000000
+step-1 -> step-2
+step-2 -> step-3
+step-3 -> step-4

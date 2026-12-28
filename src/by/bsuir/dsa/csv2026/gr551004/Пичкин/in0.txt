@@ -1,0 +1,9 @@
+8
+apple
+banana
+orange
+apple
+grape
+banana
+apple
+banana

@@ -1,13 +1,10 @@
 package by.it.group510901.gur.lesson02;
 
 import java.util.ArrayList;
+import java.util.Arrays;
+import java.util.Comparator;
 import java.util.List;
-/*
-Даны интервальные события events
-реализуйте метод calcStartTimes, так, чтобы число принятых к выполнению
-непересекающихся событий было максимально.
-Алгоритм жадный. Для реализации обдумайте надежный шаг.
-*/
+
 
 public class B_Sheduler {
     public static void main(String[] args) {
@@ -20,24 +17,34 @@ public class B_Sheduler {
                 new Event(8, 9), new Event(4, 6), new Event(8, 10), new Event(7, 10)
         };
 
-        List<Event> starts = instance.calcStartTimes(events, 0, 10);  //рассчитаем оптимальное заполнение аудитории
-        System.out.println(starts);                                 //покажем рассчитанный график занятий
+        List<Event> starts = instance.calcStartTimes(events, 0, 10);
+        System.out.println(starts);
     }
 
     List<Event> calcStartTimes(Event[] events, int from, int to) {
-        //Events - события которые нужно распределить в аудитории
-        //в период [from, int] (включительно).
-        //оптимизация проводится по наибольшему числу непересекающихся событий.
-        //Начало и конец событий могут совпадать.
+
+
+
+
         List<Event> result;
         result = new ArrayList<>();
-        //ваше решение.
 
+        Arrays.sort(events, Comparator
+                .comparingInt((Event event) -> event.stop)
+                .thenComparingInt(event -> event.start));
 
-        return result;          //вернем итог
+        int currentTime = from;
+        for (Event event : events) {
+            if (event.start >= currentTime && event.stop <= to) {
+                result.add(event);
+                currentTime = event.stop;
+            }
+        }
+
+        return result;
     }
 
-    //событие у аудитории(два поля: начало и конец)
+
     static class Event {
         int start;
         int stop;

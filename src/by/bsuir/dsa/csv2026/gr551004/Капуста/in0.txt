@@ -1,0 +1,7 @@
+8 5
+ABXABBAA
+3 A
+3 B
+6 A
+4 X
+7 B

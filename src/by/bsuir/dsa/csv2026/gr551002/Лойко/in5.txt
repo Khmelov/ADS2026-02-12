@@ -1,0 +1,11 @@
+4 6
+java 100
+javascript 200
+json 150
+junit 50
+python
+kotlin
+javas
+ja
+j
+x

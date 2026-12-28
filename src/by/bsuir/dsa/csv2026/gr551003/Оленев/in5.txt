@@ -1,0 +1,6 @@
+3 5
+join 1 1
+join 2 2
+count
+max
+size 1

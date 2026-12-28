@@ -1,0 +1,6 @@
+2 5
+SYNC 1 1 0
+SYNC 2 2 -1
+DIFF 2 2
+DIFF 1 2
+DIFF 2 1

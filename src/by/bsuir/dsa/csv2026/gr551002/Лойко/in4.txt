@@ -1,0 +1,12 @@
+5 6
+apple 500
+app 500
+application 500
+apply 500
+ape 500
+a
+ap
+app
+appl
+apple
+appli

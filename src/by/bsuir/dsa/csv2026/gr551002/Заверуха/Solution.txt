@@ -1,0 +1,80 @@
+package by.bsuir.dsa.csv2026.gr551002.Заверуха;
+
+import java.io.*;
+import java.util.*;
+
+public class Solution {
+    private static class FenwickTree {
+        private final int[] tree;
+
+        FenwickTree(int size) {
+            tree = new int[size + 1];
+        }
+
+        void add(int index, int delta) {
+            for (int i = index; i < tree.length; i += i & -i) {
+                tree[i] += delta;
+            }
+        }
+
+        int prefixSum(int index) {
+            int sum = 0;
+            for (int i = index; i > 0; i -= i & -i) {
+                sum += tree[i];
+            }
+            return sum;
+        }
+    }
+
+    private static final BufferedReader input =
+            new BufferedReader(new InputStreamReader(System.in));
+
+    private static StringTokenizer tokens =
+            new StringTokenizer("");
+
+    private static String next() throws IOException {
+        while (!tokens.hasMoreTokens()) {
+            tokens = new StringTokenizer(input.readLine());
+        }
+        return tokens.nextToken();
+    }
+
+    public static void main(String[] args) throws IOException {
+        int n = Integer.parseInt(next());
+        int q = Integer.parseInt(next());
+
+        Map<Long, Integer> last = new TreeMap<>();
+        FenwickTree active = new FenwickTree(n);
+        int[] hits = new int[n + 1];
+
+        for (int i = 1; i <= n; i++) {
+            long page = Long.parseLong(next());
+            Integer previous = last.put(page, i);
+
+            if (previous != null) {
+                int newer = last.size() - active.prefixSum(previous);
+                int minCapacity = newer + 1;
+
+                hits[minCapacity]++;
+                active.add(previous, -1);
+            }
+
+            active.add(i, 1);
+        }
+
+        for (int c = 1; c <= n; c++) {
+            hits[c] += hits[c - 1];
+        }
+
+        PrintWriter out = new PrintWriter(
+                new BufferedWriter(
+                        new OutputStreamWriter(System.out)));
+
+        for (int i = 0; i < q; i++) {
+            int capacity = Integer.parseInt(next());
+            out.println(n - hits[Math.min(capacity, n)]);
+        }
+
+        out.flush();
+    }
+}

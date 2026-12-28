@@ -1,0 +1,307 @@
+package by.bsuir.dsa.csv2026.gr551003.Оленев;
+
+import java.io.BufferedReader;
+import java.io.InputStreamReader;
+
+public class Solution {
+
+    static int[] parent;
+    static int[] size;
+    static int maxSize;
+    static int components;
+
+    static int find(int x) {
+        while (parent[x] != x) {
+            parent[x] = parent[parent[x]];
+            x = parent[x];
+        }
+        return x;
+    }
+
+    static void union(int a, int b) {
+        int ra = find(a), rb = find(b);
+        if (ra == rb) return;
+        if (size[ra] < size[rb]) { int t = ra; ra = rb; rb = t; }
+        parent[rb] = ra;
+        size[ra] += size[rb];
+        if (size[ra] > maxSize) maxSize = size[ra];
+        components--;
+    }
+
+    public static void main(String[] args) throws Exception {
+        BufferedReader br = new BufferedReader(new InputStreamReader(System.in));
+        String[] first = br.readLine().trim().split("\\s+");
+        int n = Integer.parseInt(first[0]);
+        int m = Integer.parseInt(first[1]);
+
+        parent = new int[n + 1];
+        size = new int[n + 1];
+        for (int i = 1; i <= n; i++) {
+            parent[i] = i;
+            size[i] = 1;
+        }
+        maxSize = n >= 1 ? 1 : 0;
+        components = n;
+
+        StringBuilder sb = new StringBuilder();
+        for (int i = 0; i < m; i++) {
+            String[] parts = br.readLine().trim().split("\\s+");
+            switch (parts[0]) {
+                case "join":
+                    union(Integer.parseInt(parts[1]), Integer.parseInt(parts[2]));
+                    break;
+                case "size":
+                    sb.append(size[find(Integer.parseInt(parts[1]))]).append('\n');
+                    break;
+                case "same":
+                    sb.append(find(Integer.parseInt(parts[1])) == find(Integer.parseInt(parts[2]))
+                            ? "YES" : "NO").append('\n');
+                    break;
+                case "max":
+                    sb.append(maxSize).append('\n');
+                    break;
+                case "count":
+                    sb.append(components).append('\n');
+                    break;
+            }
+        }
+        System.out.print(sb);
+        System.out.flush();
+    }
+}
+import org.junit.Test;
+import java.io.*;
+import static org.junit.Assert.assertEquals;
+
+public class SolutionTest {
+
+    private String run(String input) throws Exception {
+        ByteArrayInputStream in = new ByteArrayInputStream(input.getBytes());
+        ByteArrayOutputStream out = new ByteArrayOutputStream();
+
+        InputStream oldIn = System.in;
+        PrintStream oldOut = System.out;
+        System.setIn(in);
+        System.setOut(new PrintStream(out, true));
+
+        try {
+            Solution.main(new String[0]);
+        } finally {
+            System.setIn(oldIn);
+            System.setOut(oldOut);
+        }
+
+        return out.toString().trim().replace("\r\n", "\n");
+    }
+
+    @Test(timeout = 5000)
+    public void test01_minimum() throws Exception {
+        String input = """
+                1 3
+                count
+                size 1
+                max
+                """;
+        assertEquals("""
+                1
+                1
+                1""", run(input));
+    }
+
+    @Test(timeout = 5000)
+    public void test02_allIsolated() throws Exception {
+        String input = """
+                4 5
+                count
+                size 1
+                size 4
+                max
+                same 1 2
+                """;
+        assertEquals("""
+                4
+                1
+                1
+                1
+                NO""", run(input));
+    }
+
+    @Test(timeout = 5000)
+    public void test03_simpleMerge() throws Exception {
+        String input = """
+                3 6
+                join 1 2
+                count
+                size 1
+                same 1 2
+                max
+                same 1 3
+                """;
+        assertEquals("""
+                2
+                2
+                YES
+                2
+                NO""", run(input));
+    }
+
+    @Test(timeout = 5000)
+    public void test04_chain() throws Exception {
+        String input = """
+                5 8
+                join 1 2
+                join 2 3
+                join 3 4
+                join 4 5
+                size 1
+                size 5
+                max
+                count
+                """;
+        assertEquals("""
+                5
+                5
+                5
+                1""", run(input));
+    }
+
+    @Test(timeout = 5000)
+    public void test05_repeatedJoin() throws Exception {
+        String input = """
+                3 8
+                join 1 2
+                join 1 2
+                join 2 1
+                count
+                size 1
+                max
+                count
+                same 1 2
+                """;
+        assertEquals("""
+                2
+                2
+                2
+                2
+                YES""", run(input));
+    }
+
+    @Test(timeout = 5000)
+    public void test06_selfJoin() throws Exception {
+        String input = """
+                3 5
+                join 1 1
+                join 2 2
+                count
+                max
+                size 1
+                """;
+        assertEquals("""
+                3
+                1
+                1""", run(input));
+    }
+
+    @Test(timeout = 5000)
+    public void test07_threePairs() throws Exception {
+        String input = """
+                6 10
+                join 1 2
+                join 3 4
+                join 5 6
+                count
+                max
+                join 1 3
+                max
+                join 5 1
+                max
+                count
+                """;
+        assertEquals("""
+                3
+                2
+                4
+                6
+                1""", run(input));
+    }
+
+    @Test(timeout = 5000)
+    public void test08_maxNotDecreasing() throws Exception {
+        String input = """
+                4 7
+                join 1 2
+                max
+                join 3 4
+                max
+                size 1
+                size 3
+                count
+                """;
+        assertEquals("""
+                2
+                2
+                2
+                2
+                2""", run(input));
+    }
+
+    @Test(timeout = 5000)
+    public void test09_longChainSame() throws Exception {
+        String input = """
+                7 12
+                join 1 2
+                join 2 3
+                join 3 4
+                join 4 5
+                join 5 6
+                join 6 7
+                size 1
+                size 7
+                max
+                count
+                same 1 7
+                same 3 5
+                """;
+        assertEquals("""
+                7
+                7
+                7
+                1
+                YES
+                YES""", run(input));
+    }
+
+    @Test(timeout = 5000)
+    public void test10_mixedBoundary() throws Exception {
+        String input = """
+                5 15
+                size 5
+                max
+                count
+                join 5 4
+                same 4 5
+                size 4
+                join 3 5
+                size 3
+                max
+                count
+                join 2 3
+                join 1 2
+                max
+                size 1
+                count
+                """;
+        assertEquals("""
+                1
+                1
+                5
+                YES
+                2
+                3
+                3
+                3
+                5
+                5
+                1""", run(input));
+    }
+}
